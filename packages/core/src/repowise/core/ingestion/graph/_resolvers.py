@@ -27,9 +27,7 @@ class ResolveMixin:
         resolver = HeritageResolver(self._parsed_files, import_targets)
         total_resolved = 0
 
-        files_with_heritage = [
-            (p, pf) for p, pf in self._parsed_files.items() if pf.heritage
-        ]
+        files_with_heritage = [(p, pf) for p, pf in self._parsed_files.items() if pf.heritage]
         if progress:
             progress.on_phase_start("graph.heritage", len(files_with_heritage))
         for path, parsed in files_with_heritage:
@@ -71,9 +69,7 @@ class ResolveMixin:
             resolve_csharp_member_reads,
         )
 
-        has_csharp = any(
-            pf.file_info.language == "csharp" for pf in self._parsed_files.values()
-        )
+        has_csharp = any(pf.file_info.language == "csharp" for pf in self._parsed_files.values())
         if not has_csharp:
             return
 
@@ -107,9 +103,7 @@ class ResolveMixin:
             resolve_go_interface_satisfaction,
         )
 
-        has_go = any(
-            pf.file_info.language == "go" for pf in self._parsed_files.values()
-        )
+        has_go = any(pf.file_info.language == "go" for pf in self._parsed_files.values())
         if not has_go:
             return
 
@@ -135,12 +129,14 @@ class ResolveMixin:
         """Run three-tier call resolution and add CALLS edges to the graph."""
         from ..call_resolver import CallResolver
 
-        resolver = CallResolver(self._parsed_files, import_targets, repo_path=str(self._repo_path) if self._repo_path else None)
+        resolver = CallResolver(
+            self._parsed_files,
+            import_targets,
+            repo_path=str(self._repo_path) if self._repo_path else None,
+        )
         total_resolved = 0
 
-        files_with_calls = [
-            (p, pf) for p, pf in self._parsed_files.items() if pf.calls
-        ]
+        files_with_calls = [(p, pf) for p, pf in self._parsed_files.items() if pf.calls]
         if progress:
             progress.on_phase_start("graph.calls", len(files_with_calls))
         for path, parsed in files_with_calls:

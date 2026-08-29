@@ -26,13 +26,13 @@ from .c import CDynamicHints
 from .django import DjangoDynamicHints
 from .dotnet import DotNetDynamicHints
 from .go import GoDynamicHints
-from .rust import RustDynamicHints
 from .luau import LuauDynamicHints
 from .node import NodeDynamicHints
 from .php import PhpDynamicHints
-from .python_imports import PythonDynamicHints
 from .pytest_hints import PytestDynamicHints
+from .python_imports import PythonDynamicHints
 from .ruby import RubyDynamicHints
+from .rust import RustDynamicHints
 from .scala import ScalaDynamicHints
 from .spring import SpringDynamicHints
 from .swift import SwiftDynamicHints

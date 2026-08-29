@@ -14,9 +14,10 @@ from __future__ import annotations
 
 from collections import Counter, defaultdict
 
-from repowise.core.persistence import GraphNode
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from repowise.core.persistence import GraphNode
 
 from .containers import container_id
 from .models import Component
@@ -72,7 +73,11 @@ def _component_name(file_path: str, container_path: str) -> str:
     """Compute the top-level subdirectory of ``file_path`` relative to the
     container root."""
     if container_path:
-        rel = file_path[len(container_path) + 1 :] if file_path.startswith(container_path + "/") else file_path
+        rel = (
+            file_path[len(container_path) + 1 :]
+            if file_path.startswith(container_path + "/")
+            else file_path
+        )
     else:
         rel = file_path
     if "/" in rel:

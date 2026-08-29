@@ -8,6 +8,7 @@ and vector store so a single query covers the whole workspace. Pass
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, Query, Request
+
 from repowise.server.deps import get_fts, get_vector_store, verify_api_key
 from repowise.server.schemas import SearchResultResponse
 
@@ -60,9 +61,7 @@ async def search(
     if search_type == "fulltext":
         results = await _fulltext(request, query, limit, repo_id=repo_id, primary_fts=fts)
     else:
-        results = await _semantic(
-            request, query, limit, repo_id=repo_id, primary_vs=vector_store
-        )
+        results = await _semantic(request, query, limit, repo_id=repo_id, primary_vs=vector_store)
 
     return [_to_response(r) for r in results]
 
@@ -152,9 +151,7 @@ async def _semantic(request: Request, query: str, limit: int, *, repo_id, primar
 
         try:
             with _sql.connect(str(db_path)) as conn:
-                row = conn.execute(
-                    "SELECT id FROM repositories LIMIT 1"
-                ).fetchone()
+                row = conn.execute("SELECT id FROM repositories LIMIT 1").fetchone()
         except Exception:
             row = None
         rid = row[0] if row else None

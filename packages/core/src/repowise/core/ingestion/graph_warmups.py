@@ -34,7 +34,7 @@ if TYPE_CHECKING:
 Warmup = Callable[["ResolverContext"], None]
 
 
-def _warmup_jvm(ctx: "ResolverContext") -> None:
+def _warmup_jvm(ctx: ResolverContext) -> None:
     from .resolvers.jvm_workspace import get_or_build_jvm_index
 
     index = get_or_build_jvm_index(ctx)
@@ -62,19 +62,19 @@ def _warmup_jvm(ctx: "ResolverContext") -> None:
                 node["is_entry_point"] = True
 
 
-def _warmup_dotnet(ctx: "ResolverContext") -> None:
+def _warmup_dotnet(ctx: ResolverContext) -> None:
     from .resolvers.dotnet import get_or_build_index
 
     get_or_build_index(ctx)
 
 
-def _warmup_go(ctx: "ResolverContext") -> None:
+def _warmup_go(ctx: ResolverContext) -> None:
     from .resolvers.go_workspace import get_or_build_go_index
 
     get_or_build_go_index(ctx)
 
 
-def _warmup_typescript(ctx: "ResolverContext") -> None:
+def _warmup_typescript(ctx: ResolverContext) -> None:
     """Build the TS workspace index and stamp ``is_entry_point`` on every
     source file the workspace's ``package.json`` ``exports`` map resolves
     to. Without this, files reachable only through the package boundary
@@ -136,8 +136,8 @@ _WARMUPS: dict[str, tuple[str, Warmup]] = {
 
 
 def run_warmups(
-    parsed_files: dict[str, "ParsedFile"],
-    ctx: "ResolverContext",
+    parsed_files: dict[str, ParsedFile],
+    ctx: ResolverContext,
     progress: Any | None = None,
 ) -> None:
     """Run every registered warmup whose language appears in ``parsed_files``.

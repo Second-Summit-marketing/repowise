@@ -69,10 +69,20 @@ _DOTNET_MAX_PROJECTS = 200
 # Directory names to prune from the scan. These never host real
 # project source and bloat the walk on Windows where `bin/obj`
 # contains thousands of intermediate files per project.
-_DOTNET_PRUNE = frozenset({
-    "bin", "obj", ".vs", "node_modules", ".git", "packages",
-    ".idea", "artifacts", ".build", "TestResults",
-})
+_DOTNET_PRUNE = frozenset(
+    {
+        "bin",
+        "obj",
+        ".vs",
+        "node_modules",
+        ".git",
+        "packages",
+        ".idea",
+        "artifacts",
+        ".build",
+        "TestResults",
+    }
+)
 
 
 def _find_dotnet_projects(repo_path: Path) -> list[Path]:
@@ -137,7 +147,9 @@ def detect_tech_stack(repo_path: Path) -> list[TechStackItem]:
         runtime_deps = pkg.get("dependencies") or {}
         dev_deps = pkg.get("devDependencies") or {}
         all_deps = {**runtime_deps, **dev_deps}
-        node_ver = (pkg.get("engines") or {}).get("node") if isinstance(pkg.get("engines"), dict) else None
+        node_ver = (
+            (pkg.get("engines") or {}).get("node") if isinstance(pkg.get("engines"), dict) else None
+        )
         # Tooling-only manifests (e.g. .NET / Python repos that drop a
         # package.json for Playwright or Husky) declare no runtime
         # dependencies, no entry-point fields, and no engines hint. We
@@ -211,10 +223,7 @@ def detect_tech_stack(repo_path: Path) -> list[TechStackItem]:
                 **(composer.get("require") or {}),
                 **(composer.get("require-dev") or {}),
             }
-            if (
-                composer.get("type") == "typo3-cms-extension"
-                or "typo3/cms-core" in requires
-            ):
+            if composer.get("type") == "typo3-cms-extension" or "typo3/cms-core" in requires:
                 add("TYPO3", None, "framework")
             elif "symfony/framework-bundle" in requires or "symfony/symfony" in requires:
                 add("Symfony", None, "framework")
@@ -241,9 +250,7 @@ def detect_tech_stack(repo_path: Path) -> list[TechStackItem]:
                 ctext = csproj.read_text(encoding="utf-8", errors="ignore")
             except OSError:
                 continue
-            m = re.search(
-                r"<TargetFrameworks?>\s*([^<;]+)", ctext
-            )
+            m = re.search(r"<TargetFrameworks?>\s*([^<;]+)", ctext)
             if m:
                 target_fw = m.group(1).strip()
                 break
@@ -263,21 +270,20 @@ def detect_tech_stack(repo_path: Path) -> list[TechStackItem]:
             add("ASP.NET Core", None, "framework")
         if "Microsoft.EntityFrameworkCore" in joined_csproj:
             add("Entity Framework Core", None, "database")
-        if "Aspire.Hosting" in joined_csproj or any(
-            "AppHost" in p.stem for p in csproj_files
-        ):
+        if "Aspire.Hosting" in joined_csproj or any("AppHost" in p.stem for p in csproj_files):
             add(".NET Aspire", None, "infra")
         if "Grpc.AspNetCore" in joined_csproj or "Google.Protobuf" in joined_csproj:
             add("gRPC", None, "framework")
-        if "MAUI" in joined_csproj.upper() or any(
-            "Maui" in p.stem for p in csproj_files
-        ):
+        if "MAUI" in joined_csproj.upper() or any("Maui" in p.stem for p in csproj_files):
             add(".NET MAUI", None, "framework")
         if "Microsoft.WindowsAppSDK" in joined_csproj or "Microsoft.UI.Xaml" in joined_csproj:
             add("WinUI 3", None, "framework")
         if "Microsoft.NET.Sdk.WindowsDesktop" in joined_csproj or "<UseWPF>true" in joined_csproj:
             add("WPF", None, "framework")
-        if "Microsoft.NET.Sdk.WindowsDesktop" in joined_csproj and "<UseWindowsForms>true" in joined_csproj:
+        if (
+            "Microsoft.NET.Sdk.WindowsDesktop" in joined_csproj
+            and "<UseWindowsForms>true" in joined_csproj
+        ):
             add("Windows Forms", None, "framework")
 
     # --- Docker ---

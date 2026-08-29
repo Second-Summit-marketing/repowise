@@ -216,10 +216,12 @@ def build_visual_context(
             touches_tgt = bool(neighbors & tgt_community_nodes)
             if touches_src and touches_tgt:
                 meta = node_meta.get(node_id)
-                bridge_nodes.append({
-                    "node": node_id,
-                    "pagerank": meta.pagerank if meta else 0.0,
-                })
+                bridge_nodes.append(
+                    {
+                        "node": node_id,
+                        "pagerank": meta.pagerank if meta else 0.0,
+                    }
+                )
         bridge_nodes.sort(key=lambda x: x["pagerank"], reverse=True)
         context["bridge_suggestions"] = bridge_nodes[:5]
     else:

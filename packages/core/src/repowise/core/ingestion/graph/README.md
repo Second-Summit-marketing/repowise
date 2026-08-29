@@ -20,10 +20,10 @@ b = GraphBuilder(repo_path)
 for parsed in parsed_files:
     b.add_file(parsed)
 b.build()
-pr  = b.pagerank()                 # dict[path, float]
-bc  = b.betweenness_centrality()
-cd  = b.community_detection()
-ind = b.in_degree()                # dict[path, int]
+pr = b.pagerank()  # dict[path, float]
+bc = b.betweenness_centrality()
+cd = b.community_detection()
+ind = b.in_degree()  # dict[path, int]
 ```
 
 Edge augmentation: `add_co_change_edges`, `add_dynamic_edges`,

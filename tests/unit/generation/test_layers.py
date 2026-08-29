@@ -8,7 +8,6 @@ from repowise.core.generation.layers import (
     infer_layer,
 )
 
-
 # ---------------------------------------------------------------------------
 # infer_layer — every file maps to exactly one layer
 # ---------------------------------------------------------------------------

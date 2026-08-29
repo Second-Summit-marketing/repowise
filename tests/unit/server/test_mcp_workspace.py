@@ -25,7 +25,7 @@ from repowise.core.persistence.models import (
 from repowise.core.persistence.search import FullTextSearch
 from repowise.core.persistence.vector_store import InMemoryVectorStore
 from repowise.core.providers.embedding.base import MockEmbedder
-from repowise.core.workspace.registry import RepoContext, RepoRegistry
+from repowise.core.workspace.registry import RepoContext
 
 # ---------------------------------------------------------------------------
 # Fixtures
@@ -34,7 +34,9 @@ from repowise.core.workspace.registry import RepoContext, RepoRegistry
 _NOW = datetime(2026, 4, 12, 10, 0, 0, tzinfo=UTC)
 
 
-async def _make_repo_context(alias: str, repo_path: str, pages: list, extra_models: list | None = None) -> RepoContext:
+async def _make_repo_context(
+    alias: str, repo_path: str, pages: list, extra_models: list | None = None
+) -> RepoContext:
     """Create an in-memory RepoContext with test data."""
     engine = create_async_engine(
         "sqlite+aiosqlite:///:memory:",
@@ -58,7 +60,7 @@ async def _make_repo_context(alias: str, repo_path: str, pages: list, extra_mode
         session.add(repo)
         for p in pages:
             session.add(p)
-        for m in (extra_models or []):
+        for m in extra_models or []:
             session.add(m)
         await session.commit()
 

@@ -13,7 +13,6 @@ from repowise.core.workspace.config import (
     find_workspace_root,
 )
 
-
 # ---------------------------------------------------------------------------
 # RepoEntry
 # ---------------------------------------------------------------------------
@@ -40,12 +39,14 @@ class TestRepoEntry:
         assert d["last_commit_at_index"] == "abc1234"
 
     def test_from_dict_with_timestamps(self) -> None:
-        entry = RepoEntry.from_dict({
-            "path": "be",
-            "alias": "be",
-            "indexed_at": "2026-04-12T10:30:00+00:00",
-            "last_commit_at_index": "abc1234",
-        })
+        entry = RepoEntry.from_dict(
+            {
+                "path": "be",
+                "alias": "be",
+                "indexed_at": "2026-04-12T10:30:00+00:00",
+                "last_commit_at_index": "abc1234",
+            }
+        )
         assert entry.indexed_at == "2026-04-12T10:30:00+00:00"
         assert entry.last_commit_at_index == "abc1234"
 

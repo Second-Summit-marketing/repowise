@@ -39,7 +39,7 @@ _SRCDIRS_RE = re.compile(
     r'srcDirs?\s*[=(]\s*((?:listOf|setOf)?\s*\(?\s*(?:"[^"]+"\s*,?\s*)+\)?)',
     re.DOTALL,
 )
-_SOURCESET_BLOCK_RE = re.compile(r'sourceSets\s*\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}', re.DOTALL)
+_SOURCESET_BLOCK_RE = re.compile(r"sourceSets\s*\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}", re.DOTALL)
 _SOURCESET_NAME_RE = re.compile(
     r'(?:val\s+|getByName\s*\(\s*"|named\s*\(\s*"|create\s*\(\s*"|register\s*\(\s*")?'
     r'(\w+)(?:"\s*\))?\s*\{',
@@ -53,10 +53,21 @@ _ROOT_PROJECT_NAME_RE = re.compile(r'rootProject\s*\.\s*name\s*=\s*"([^"]+)"')
 _DEFAULT_MAIN_SRC_ROOTS = ("src/main/java", "src/main/kotlin")
 _DEFAULT_TEST_SRC_ROOTS = ("src/test/java", "src/test/kotlin")
 
-_TEST_SOURCESET_MARKERS = frozenset({
-    "test", "it", "jmh", "functional", "smoke", "acceptance",
-    "integration", "e2e", "perf", "benchmark", "fray",
-})
+_TEST_SOURCESET_MARKERS = frozenset(
+    {
+        "test",
+        "it",
+        "jmh",
+        "functional",
+        "smoke",
+        "acceptance",
+        "integration",
+        "e2e",
+        "perf",
+        "benchmark",
+        "fray",
+    }
+)
 
 _JVM_EXTENSIONS = frozenset({".java", ".kt"})
 
@@ -64,6 +75,7 @@ _JVM_EXTENSIONS = frozenset({".java", ".kt"})
 # ---------------------------------------------------------------------------
 # Data model
 # ---------------------------------------------------------------------------
+
 
 @dataclass(frozen=True)
 class SourceSet:
@@ -103,8 +115,7 @@ class JvmGradleIndex:
         candidates = self.package_to_files.get(package, [])
         local_lower = local.lower()
         return [
-            p for p in candidates
-            if p.rsplit("/", 1)[-1].rsplit(".", 1)[0].lower() == local_lower
+            p for p in candidates if p.rsplit("/", 1)[-1].rsplit(".", 1)[0].lower() == local_lower
         ]
 
     def files_in_package(self, package_fqn: str) -> list[str]:
@@ -115,6 +126,7 @@ class JvmGradleIndex:
 # ---------------------------------------------------------------------------
 # Settings parsing
 # ---------------------------------------------------------------------------
+
 
 def _parse_settings(settings_file: Path) -> tuple[list[str], dict[str, str]]:
     """Return (module_names, project_dir_overrides) from settings.gradle(.kts)."""
@@ -159,6 +171,7 @@ def _module_dir(repo_path: Path, module_name: str, overrides: dict[str, str]) ->
 # Source-set discovery
 # ---------------------------------------------------------------------------
 
+
 def _is_test_source_set(name: str) -> bool:
     lower = name.lower()
     for marker in _TEST_SOURCESET_MARKERS:
@@ -188,22 +201,24 @@ def _detect_source_sets_from_dirs(module_dir: Path) -> list[SourceSet]:
                 sub_dirs.append(f"src/{name}/{lang_dir}")
         # Also check for files directly in src/<name> (some projects put .kt/.java there)
         if not sub_dirs:
-            has_jvm = any(
-                f.suffix in _JVM_EXTENSIONS
-                for f in entry.iterdir()
-                if f.is_file()
-            ) if entry.is_dir() else False
+            has_jvm = (
+                any(f.suffix in _JVM_EXTENSIONS for f in entry.iterdir() if f.is_file())
+                if entry.is_dir()
+                else False
+            )
             if has_jvm:
                 sub_dirs.append(f"src/{name}")
         if sub_dirs:
             is_main = name == "main"
             is_test = _is_test_source_set(name) if not is_main else False
-            source_sets.append(SourceSet(
-                name=name,
-                is_main=is_main,
-                is_test=is_test,
-                src_dirs=tuple(sub_dirs),
-            ))
+            source_sets.append(
+                SourceSet(
+                    name=name,
+                    is_main=is_main,
+                    is_test=is_test,
+                    src_dirs=tuple(sub_dirs),
+                )
+            )
     return source_sets
 
 
@@ -252,6 +267,7 @@ def _detect_plugins(module_dir: Path) -> frozenset[str]:
 # Package extraction (cached per file)
 # ---------------------------------------------------------------------------
 
+
 @lru_cache(maxsize=8192)
 def _extract_file_info(abs_path: str) -> tuple[str, tuple[str, ...], bool, bool]:
     """Return (package_decl, top_level_types, is_module_info, is_package_info).
@@ -289,6 +305,7 @@ def _extract_file_info(abs_path: str) -> tuple[str, tuple[str, ...], bool, bool]
 # Index building
 # ---------------------------------------------------------------------------
 
+
 def build_jvm_gradle_index(repo_path: Path | None) -> JvmGradleIndex:
     """Walk Gradle config + JVM sources to build the package-resolution index."""
     index = JvmGradleIndex()
@@ -310,7 +327,9 @@ def build_jvm_gradle_index(repo_path: Path | None) -> JvmGradleIndex:
     resolved_repo = repo_path.resolve()
 
     for module_name in modules:
-        mod_dir = _module_dir(repo_path, module_name, project_dir_overrides) if module_name else repo_path
+        mod_dir = (
+            _module_dir(repo_path, module_name, project_dir_overrides) if module_name else repo_path
+        )
         if not mod_dir.is_dir():
             continue
 
@@ -321,12 +340,14 @@ def build_jvm_gradle_index(repo_path: Path | None) -> JvmGradleIndex:
         if not source_sets:
             # Fallback: use explicit srcDirs or defaults
             roots = _source_roots_for_module(mod_dir)
-            source_sets = [SourceSet(
-                name="main",
-                is_main=True,
-                is_test=False,
-                src_dirs=tuple(roots),
-            )]
+            source_sets = [
+                SourceSet(
+                    name="main",
+                    is_main=True,
+                    is_test=False,
+                    src_dirs=tuple(roots),
+                )
+            ]
 
         ss_map: dict[str, SourceSet] = {ss.name: ss for ss in source_sets}
         project = JvmGradleProject(
@@ -375,7 +396,7 @@ def build_jvm_gradle_index(repo_path: Path | None) -> JvmGradleIndex:
     return index
 
 
-def get_or_build_jvm_gradle_index(ctx: "ResolverContext") -> JvmGradleIndex:
+def get_or_build_jvm_gradle_index(ctx: ResolverContext) -> JvmGradleIndex:
     """Return the cached JvmGradleIndex, building it on first access."""
     cached = getattr(ctx, "_jvm_gradle_index", None)
     if cached is not None:
@@ -385,7 +406,7 @@ def get_or_build_jvm_gradle_index(ctx: "ResolverContext") -> JvmGradleIndex:
     return index
 
 
-def resolve_via_jvm_gradle_index(module_path: str, ctx: "ResolverContext") -> str | None:
+def resolve_via_jvm_gradle_index(module_path: str, ctx: ResolverContext) -> str | None:
     """Resolve an FQN to a single file via the Gradle index."""
     index = get_or_build_jvm_gradle_index(ctx)
     matches = index.lookup_class(module_path)
@@ -395,6 +416,7 @@ def resolve_via_jvm_gradle_index(module_path: str, ctx: "ResolverContext") -> st
 # ---------------------------------------------------------------------------
 # Back-compat: KotlinProjectIndex facade for kotlin_gradle.py re-exports
 # ---------------------------------------------------------------------------
+
 
 @dataclass
 class KotlinProjectIndex:
@@ -419,12 +441,12 @@ def build_kotlin_index(repo_path: Path | None) -> KotlinProjectIndex:
     return KotlinProjectIndex(_inner=build_jvm_gradle_index(repo_path))
 
 
-def get_or_build_kotlin_index(ctx: "ResolverContext") -> KotlinProjectIndex:
+def get_or_build_kotlin_index(ctx: ResolverContext) -> KotlinProjectIndex:
     """Back-compat: return a KotlinProjectIndex wrapping the JVM Gradle index."""
     jvm_index = get_or_build_jvm_gradle_index(ctx)
     return KotlinProjectIndex(_inner=jvm_index)
 
 
-def resolve_via_kotlin_index(module_path: str, ctx: "ResolverContext") -> str | None:
+def resolve_via_kotlin_index(module_path: str, ctx: ResolverContext) -> str | None:
     """Back-compat: resolve via the JVM Gradle index."""
     return resolve_via_jvm_gradle_index(module_path, ctx)

@@ -34,7 +34,22 @@ from pathlib import PurePosixPath
 _LAYER_HINTS: tuple[tuple[str, frozenset[str]], ...] = (
     ("API", frozenset({"routes", "api", "controllers", "endpoints", "handlers", "routers"})),
     ("Service", frozenset({"services", "core", "lib", "domain", "logic", "usecases"})),
-    ("Data", frozenset({"models", "db", "data", "persistence", "repository", "repositories", "store", "stores", "entities"})),
+    (
+        "Data",
+        frozenset(
+            {
+                "models",
+                "db",
+                "data",
+                "persistence",
+                "repository",
+                "repositories",
+                "store",
+                "stores",
+                "entities",
+            }
+        ),
+    ),
     ("UI", frozenset({"components", "views", "pages", "ui", "layouts", "widgets", "screens"})),
     ("Middleware", frozenset({"middleware", "plugins", "interceptors", "guards"})),
     ("Utility", frozenset({"utils", "helpers", "common", "shared", "tools", "util"})),

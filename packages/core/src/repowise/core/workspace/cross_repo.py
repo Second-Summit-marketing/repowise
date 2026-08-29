@@ -16,9 +16,8 @@ import subprocess
 import time
 from collections import defaultdict
 from dataclasses import asdict, dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
 
 from .config import WorkspaceConfig, ensure_workspace_data_dir
 
@@ -85,12 +84,8 @@ class CrossRepoOverlay:
         return cls(
             version=data.get("version", 1),
             generated_at=data.get("generated_at", ""),
-            co_changes=[
-                CrossRepoCoChange(**c) for c in data.get("co_changes", [])
-            ],
-            package_deps=[
-                CrossRepoPackageDep(**d) for d in data.get("package_deps", [])
-            ],
+            co_changes=[CrossRepoCoChange(**c) for c in data.get("co_changes", [])],
+            package_deps=[CrossRepoPackageDep(**d) for d in data.get("package_deps", [])],
             repo_summaries=data.get("repo_summaries", {}),
         )
 
@@ -119,7 +114,8 @@ def _parse_git_log(
     try:
         result = subprocess.run(
             [
-                "git", "log",
+                "git",
+                "log",
                 f"-{commit_limit}",
                 "--format=%x00%ae|%ct",
                 "--name-only",
@@ -270,19 +266,19 @@ def detect_cross_repo_co_changes(
         freq = pair_freq[(src_repo, src_file, tgt_repo, tgt_file)]
         last_ts = pair_last_ts.get((src_repo, src_file, tgt_repo, tgt_file), 0)
         last_date = (
-            datetime.fromtimestamp(last_ts, tz=timezone.utc).strftime("%Y-%m-%d")
-            if last_ts > 0
-            else ""
+            datetime.fromtimestamp(last_ts, tz=UTC).strftime("%Y-%m-%d") if last_ts > 0 else ""
         )
-        results.append(CrossRepoCoChange(
-            source_repo=src_repo,
-            source_file=src_file,
-            target_repo=tgt_repo,
-            target_file=tgt_file,
-            strength=round(score, 2),
-            frequency=freq,
-            last_date=last_date,
-        ))
+        results.append(
+            CrossRepoCoChange(
+                source_repo=src_repo,
+                source_file=src_file,
+                target_repo=tgt_repo,
+                target_file=tgt_file,
+                strength=round(score, 2),
+                frequency=freq,
+                last_date=last_date,
+            )
+        )
 
     # Sort by strength descending and cap
     results.sort(key=lambda x: -x.strength)
@@ -337,12 +333,14 @@ def _scan_package_json(
                 rel_path = version[5:]  # strip "file:"
                 target = _resolve_target_repo(rel_path, repo_path, repo_paths)
                 if target and target != alias:
-                    results.append(CrossRepoPackageDep(
-                        source_repo=alias,
-                        target_repo=target,
-                        source_manifest="package.json",
-                        kind="npm_local_path",
-                    ))
+                    results.append(
+                        CrossRepoPackageDep(
+                            source_repo=alias,
+                            target_repo=target,
+                            source_manifest="package.json",
+                            kind="npm_local_path",
+                        )
+                    )
 
     # Check workspaces field
     workspaces = data.get("workspaces", [])
@@ -353,12 +351,14 @@ def _scan_package_json(
         if isinstance(ws, str) and ".." in ws:
             target = _resolve_target_repo(ws.rstrip("/*"), repo_path, repo_paths)
             if target and target != alias:
-                results.append(CrossRepoPackageDep(
-                    source_repo=alias,
-                    target_repo=target,
-                    source_manifest="package.json",
-                    kind="npm_workspace",
-                ))
+                results.append(
+                    CrossRepoPackageDep(
+                        source_repo=alias,
+                        target_repo=target,
+                        source_manifest="package.json",
+                        kind="npm_workspace",
+                    )
+                )
 
     return results
 
@@ -386,19 +386,19 @@ def _scan_pyproject_toml(
         return results
 
     # Poetry path dependencies
-    poetry_deps = (
-        data.get("tool", {}).get("poetry", {}).get("dependencies", {})
-    )
+    poetry_deps = data.get("tool", {}).get("poetry", {}).get("dependencies", {})
     for _name, spec in poetry_deps.items() if isinstance(poetry_deps, dict) else []:
         if isinstance(spec, dict) and "path" in spec:
             target = _resolve_target_repo(spec["path"], repo_path, repo_paths)
             if target and target != alias:
-                results.append(CrossRepoPackageDep(
-                    source_repo=alias,
-                    target_repo=target,
-                    source_manifest="pyproject.toml",
-                    kind="pip_path",
-                ))
+                results.append(
+                    CrossRepoPackageDep(
+                        source_repo=alias,
+                        target_repo=target,
+                        source_manifest="pyproject.toml",
+                        kind="pip_path",
+                    )
+                )
 
     # PEP 621 dependencies with path (uncommon but possible via tool configs)
     for group_key in ("dependencies", "optional-dependencies"):
@@ -408,12 +408,14 @@ def _scan_pyproject_toml(
                 if isinstance(spec, dict) and "path" in spec:
                     target = _resolve_target_repo(spec["path"], repo_path, repo_paths)
                     if target and target != alias:
-                        results.append(CrossRepoPackageDep(
-                            source_repo=alias,
-                            target_repo=target,
-                            source_manifest="pyproject.toml",
-                            kind="pip_path",
-                        ))
+                        results.append(
+                            CrossRepoPackageDep(
+                                source_repo=alias,
+                                target_repo=target,
+                                source_manifest="pyproject.toml",
+                                kind="pip_path",
+                            )
+                        )
 
     return results
 
@@ -445,12 +447,14 @@ def _scan_cargo_toml(
             if isinstance(spec, dict) and "path" in spec:
                 target = _resolve_target_repo(spec["path"], repo_path, repo_paths)
                 if target and target != alias:
-                    results.append(CrossRepoPackageDep(
-                        source_repo=alias,
-                        target_repo=target,
-                        source_manifest="Cargo.toml",
-                        kind="cargo_path",
-                    ))
+                    results.append(
+                        CrossRepoPackageDep(
+                            source_repo=alias,
+                            target_repo=target,
+                            source_manifest="Cargo.toml",
+                            kind="cargo_path",
+                        )
+                    )
 
     return results
 
@@ -490,12 +494,14 @@ def _scan_go_mod(
                 if target_path.startswith("..") or target_path.startswith("./"):
                     target = _resolve_target_repo(target_path, repo_path, repo_paths)
                     if target and target != alias:
-                        results.append(CrossRepoPackageDep(
-                            source_repo=alias,
-                            target_repo=target,
-                            source_manifest="go.mod",
-                            kind="go_replace",
-                        ))
+                        results.append(
+                            CrossRepoPackageDep(
+                                source_repo=alias,
+                                target_repo=target,
+                                source_manifest="go.mod",
+                                kind="go_replace",
+                            )
+                        )
 
     return results
 
@@ -719,21 +725,17 @@ async def run_cross_repo_analysis(
     # Co-change detection (CPU-bound git subprocess calls)
     import asyncio
 
-    co_changes = await asyncio.to_thread(
-        detect_cross_repo_co_changes, repo_paths
-    )
+    co_changes = await asyncio.to_thread(detect_cross_repo_co_changes, repo_paths)
 
     # Package dependency detection (file I/O)
-    package_deps = await asyncio.to_thread(
-        detect_package_dependencies, repo_paths
-    )
+    package_deps = await asyncio.to_thread(detect_package_dependencies, repo_paths)
 
     # Build summaries
     repo_summaries = _build_repo_summaries(repo_paths, co_changes, package_deps)
 
     overlay = CrossRepoOverlay(
         version=1,
-        generated_at=datetime.now(timezone.utc).isoformat(),
+        generated_at=datetime.now(UTC).isoformat(),
         co_changes=co_changes,
         package_deps=package_deps,
         repo_summaries=repo_summaries,

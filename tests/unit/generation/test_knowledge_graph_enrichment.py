@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from types import SimpleNamespace
-from typing import Any
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -15,7 +14,6 @@ from repowise.core.generation.knowledge_graph import (
     build_deterministic_tour,
     enrich_knowledge_graph,
 )
-
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -61,7 +59,12 @@ def _make_repo_structure(entry_points: list[str] | None = None):
 def _make_kg_skeleton(layers: list[dict] | None = None, nodes: list[dict] | None = None):
     if layers is None:
         layers = [
-            {"id": "layer:core", "name": "src/core", "description": "", "nodeIds": ["file:src/core.py", "file:src/utils.py"]},
+            {
+                "id": "layer:core",
+                "name": "src/core",
+                "description": "",
+                "nodeIds": ["file:src/core.py", "file:src/utils.py"],
+            },
             {"id": "layer:cli", "name": "cli", "description": "", "nodeIds": ["file:src/main.py"]},
         ]
     if nodes is None:
@@ -234,9 +237,16 @@ class TestSummaryBackfill:
         assert core_node["summary"] == "Core business logic module"
 
     def test_does_not_overwrite_existing(self):
-        kg = _make_kg_skeleton(nodes=[
-            {"id": "file:src/core.py", "type": "file", "filePath": "src/core.py", "summary": "Existing summary"},
-        ])
+        kg = _make_kg_skeleton(
+            nodes=[
+                {
+                    "id": "file:src/core.py",
+                    "type": "file",
+                    "filePath": "src/core.py",
+                    "summary": "Existing summary",
+                },
+            ]
+        )
         pages = [
             SimpleNamespace(target_path="src/core.py", summary="New summary"),
         ]

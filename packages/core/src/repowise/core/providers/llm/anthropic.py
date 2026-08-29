@@ -14,7 +14,8 @@ from __future__ import annotations
 
 import contextlib
 import os
-from typing import TYPE_CHECKING, Any, AsyncIterator
+from collections.abc import AsyncIterator
+from typing import TYPE_CHECKING, Any
 
 import structlog
 from anthropic import APIStatusError as _AnthropicAPIStatusError
@@ -22,7 +23,6 @@ from anthropic import AsyncAnthropic
 from anthropic import RateLimitError as _AnthropicRateLimitError
 from tenacity import (
     RetryError,
-    before_sleep_log,
     retry,
     retry_if_exception_type,
     stop_after_attempt,
@@ -156,9 +156,7 @@ class AnthropicProvider(BaseProvider):
         except _AnthropicRateLimitError as exc:
             raise RateLimitError("anthropic", str(exc), status_code=429) from exc
         except _AnthropicAPIStatusError as exc:
-            raise ProviderError(
-                "anthropic", str(exc), status_code=exc.status_code
-            ) from exc
+            raise ProviderError("anthropic", str(exc), status_code=exc.status_code) from exc
 
         cached = getattr(response.usage, "cache_read_input_tokens", 0) or 0
         result = GeneratedResponse(
@@ -220,11 +218,13 @@ class AnthropicProvider(BaseProvider):
         anthropic_tools = []
         for t in tools:
             fn = t.get("function", t)
-            anthropic_tools.append({
-                "name": fn["name"],
-                "description": fn.get("description", ""),
-                "input_schema": fn.get("parameters", {}),
-            })
+            anthropic_tools.append(
+                {
+                    "name": fn["name"],
+                    "description": fn.get("description", ""),
+                    "input_schema": fn.get("parameters", {}),
+                }
+            )
 
         # Convert OpenAI-format messages to Anthropic format
         anthropic_messages = _to_anthropic_messages(messages)
@@ -262,7 +262,11 @@ class AnthropicProvider(BaseProvider):
                     elif event.type == "content_block_stop":
                         if current_tool_name:
                             try:
-                                args = _json.loads(current_tool_input_json) if current_tool_input_json else {}
+                                args = (
+                                    _json.loads(current_tool_input_json)
+                                    if current_tool_input_json
+                                    else {}
+                                )
                             except Exception:
                                 args = {}
                             yield ChatStreamEvent(
@@ -353,14 +357,18 @@ def _to_anthropic_messages(messages: list[dict[str, Any]]) -> list[dict[str, Any
 
         if role == "tool":
             # OpenAI tool result → Anthropic user message with tool_result block
-            result.append({
-                "role": "user",
-                "content": [{
-                    "type": "tool_result",
-                    "tool_use_id": msg.get("tool_call_id", ""),
-                    "content": msg.get("content", ""),
-                }],
-            })
+            result.append(
+                {
+                    "role": "user",
+                    "content": [
+                        {
+                            "type": "tool_result",
+                            "tool_use_id": msg.get("tool_call_id", ""),
+                            "content": msg.get("content", ""),
+                        }
+                    ],
+                }
+            )
         elif role == "assistant":
             content_blocks: list[dict[str, Any]] = []
             # Text content
@@ -371,18 +379,21 @@ def _to_anthropic_messages(messages: list[dict[str, Any]]) -> list[dict[str, Any
             for tc in msg.get("tool_calls", []):
                 fn = tc.get("function", {})
                 import json as _json
+
                 args = fn.get("arguments", "{}")
                 if isinstance(args, str):
                     try:
                         args = _json.loads(args)
                     except Exception:
                         args = {}
-                content_blocks.append({
-                    "type": "tool_use",
-                    "id": tc.get("id", ""),
-                    "name": fn.get("name", ""),
-                    "input": args,
-                })
+                content_blocks.append(
+                    {
+                        "type": "tool_use",
+                        "id": tc.get("id", ""),
+                        "name": fn.get("name", ""),
+                        "input": args,
+                    }
+                )
             if content_blocks:
                 result.append({"role": "assistant", "content": content_blocks})
         else:

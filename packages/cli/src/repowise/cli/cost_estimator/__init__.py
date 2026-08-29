@@ -24,12 +24,12 @@ from .pricing import _lookup_cost
 from .types import CostEstimate, CostRange, PageTypePlan
 
 __all__ = [
+    "DEFAULT_COVERAGE_OPTIONS",
+    "RECOMMENDED_COVERAGE",
     "CostEstimate",
     "CostRange",
     "CoverageOption",
-    "DEFAULT_COVERAGE_OPTIONS",
     "PageTypePlan",
-    "RECOMMENDED_COVERAGE",
     "_lookup_cost",
     "build_generation_plan",
     "compute_coverage_options",

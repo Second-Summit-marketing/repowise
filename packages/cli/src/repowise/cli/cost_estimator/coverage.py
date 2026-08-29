@@ -18,7 +18,6 @@ from .estimator import estimate_cost
 from .plans import build_generation_plan
 from .types import CostEstimate, PageTypePlan
 
-
 # Coverage percentages presented in the init UI. The 20% slot is the
 # recommended default — fewer than 10% loses key concepts; more than
 # 50% starts paying for diminishing-return file pages.
@@ -65,9 +64,7 @@ def compute_coverage_options(
     options: list[CoverageOption] = []
     for pct in percentages:
         cfg = replace(base_config, coverage_pct=pct, max_pages_pct=pct)
-        plans = build_generation_plan(
-            parsed_files, graph_builder, cfg, skip_tests, skip_infra
-        )
+        plans = build_generation_plan(parsed_files, graph_builder, cfg, skip_tests, skip_infra)
         est = estimate_cost(
             plans,
             provider_name,

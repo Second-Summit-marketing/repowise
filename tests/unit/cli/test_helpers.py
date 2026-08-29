@@ -197,9 +197,7 @@ class TestUpdateLock:
         )
 
         ensure_repowise_dir(tmp_path)
-        (tmp_path / ".repowise" / UPDATE_LOCK_FILENAME).write_text(
-            "not json", encoding="utf-8"
-        )
+        (tmp_path / ".repowise" / UPDATE_LOCK_FILENAME).write_text("not json", encoding="utf-8")
         assert read_update_lock(tmp_path) is None
 
 
@@ -333,7 +331,9 @@ class TestResolveProviderBaseUrl:
             return "provider"
 
         monkeypatch.setattr("repowise.core.providers.get_provider", fake_get_provider)
-        monkeypatch.setattr("repowise.cli.helpers.validate_provider_config", lambda *_args, **_kw: [])
+        monkeypatch.setattr(
+            "repowise.cli.helpers.validate_provider_config", lambda *_args, **_kw: []
+        )
         monkeypatch.setenv("REPOWISE_PROVIDER", "openai")
         monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
         monkeypatch.setenv("OPENAI_BASE_URL", "http://proxy.local")
@@ -354,7 +354,9 @@ class TestResolveProviderBaseUrl:
             return "provider"
 
         monkeypatch.setattr("repowise.core.providers.get_provider", fake_get_provider)
-        monkeypatch.setattr("repowise.cli.helpers.validate_provider_config", lambda *_args, **_kw: [])
+        monkeypatch.setattr(
+            "repowise.cli.helpers.validate_provider_config", lambda *_args, **_kw: []
+        )
         monkeypatch.delenv("OLLAMA_BASE_URL", raising=False)
         cfg = {
             "provider": "ollama",
@@ -370,7 +372,9 @@ class TestResolveProviderBaseUrl:
             yaml = None
 
         if "yaml" in locals() and yaml is not None:
-            config_path.write_text(yaml.dump(cfg, default_flow_style=False, sort_keys=False), encoding="utf-8")
+            config_path.write_text(
+                yaml.dump(cfg, default_flow_style=False, sort_keys=False), encoding="utf-8"
+            )
         else:
             config_path.write_text(
                 "provider: ollama\nmodel: llama3\nollama:\n  base_url: http://ollama.local:11434\n",
@@ -476,7 +480,6 @@ class TestRotateUpdateLog:
 
     def test_truncates_when_over_cap(self, tmp_path):
         from repowise.cli.helpers import (
-            UPDATE_LOG_KEEP_TAIL_BYTES,
             UPDATE_LOG_MAX_BYTES,
             ensure_repowise_dir,
             rotate_update_log_if_needed,

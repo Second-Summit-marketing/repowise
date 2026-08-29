@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
 from types import SimpleNamespace
 from typing import Any
 from unittest.mock import MagicMock
@@ -12,7 +11,6 @@ import pytest
 from repowise.core.generation.context_assembler import ContextAssembler, FilePageContext
 from repowise.core.generation.kg_context import KGFileContext
 from repowise.core.generation.models import GenerationConfig
-
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -100,10 +98,24 @@ def _make_kg_file_context(**overrides: Any) -> KGFileContext:
         layer_description="Handles core data processing logic",
         role="edge_connector",
         neighbors=[
-            {"path": "src/utils.py", "name": "utils.py", "same_layer": True, "relationship": "imports"},
-            {"path": "src/api.py", "name": "api.py", "same_layer": False, "relationship": "imported_by"},
+            {
+                "path": "src/utils.py",
+                "name": "utils.py",
+                "same_layer": True,
+                "relationship": "imports",
+            },
+            {
+                "path": "src/api.py",
+                "name": "api.py",
+                "same_layer": False,
+                "relationship": "imported_by",
+            },
         ],
-        tour_step={"order": 2, "title": "Core Logic", "description": "Explore the core processing pipeline."},
+        tour_step={
+            "order": 2,
+            "title": "Core Logic",
+            "description": "Explore the core processing pipeline.",
+        },
         tags=["core", "pipeline"],
         node_summary="Central processing module for data ingestion",
     )
@@ -124,7 +136,12 @@ class TestFilePageContextWithKG:
         kg = _make_kg_file_context()
 
         ctx = assembler.assemble_file_page(
-            parsed, graph, {"src/core.py": 0.5}, {}, {}, b"x = 1",
+            parsed,
+            graph,
+            {"src/core.py": 0.5},
+            {},
+            {},
+            b"x = 1",
             kg_context=kg,
         )
         assert ctx.kg_layer_name == "Core Pipeline"
@@ -142,7 +159,12 @@ class TestFilePageContextWithKG:
         graph = _make_graph()
 
         ctx = assembler.assemble_file_page(
-            parsed, graph, {}, {}, {}, b"x = 1",
+            parsed,
+            graph,
+            {},
+            {},
+            {},
+            b"x = 1",
         )
         assert ctx.kg_layer_name == ""
         assert ctx.kg_layer_role == ""
@@ -157,7 +179,12 @@ class TestFilePageContextWithKG:
         graph = _make_graph()
 
         ctx = assembler.assemble_file_page(
-            parsed, graph, {}, {}, {}, b"x = 1",
+            parsed,
+            graph,
+            {},
+            {},
+            {},
+            b"x = 1",
             kg_context=None,
         )
         assert ctx.kg_layer_name == ""
@@ -169,7 +196,12 @@ class TestFilePageContextWithKG:
         kg = _make_kg_file_context(role="entry_point")
 
         ctx = assembler.assemble_file_page(
-            parsed, graph, {}, {}, {}, b"x = 1",
+            parsed,
+            graph,
+            {},
+            {},
+            {},
+            b"x = 1",
             kg_context=kg,
         )
         assert ctx.kg_layer_role == "entry_point"
@@ -181,7 +213,12 @@ class TestFilePageContextWithKG:
         kg = _make_kg_file_context(role="internal")
 
         ctx = assembler.assemble_file_page(
-            parsed, graph, {}, {}, {}, b"x = 1",
+            parsed,
+            graph,
+            {},
+            {},
+            {},
+            b"x = 1",
             kg_context=kg,
         )
         assert ctx.kg_layer_role == "internal"
@@ -193,7 +230,12 @@ class TestFilePageContextWithKG:
         kg = _make_kg_file_context(tour_step=None)
 
         ctx = assembler.assemble_file_page(
-            parsed, graph, {}, {}, {}, b"x = 1",
+            parsed,
+            graph,
+            {},
+            {},
+            {},
+            b"x = 1",
             kg_context=kg,
         )
         assert ctx.kg_tour_step is None
@@ -206,7 +248,12 @@ class TestFilePageContextWithKG:
         kg = _make_kg_file_context(neighbors=[])
 
         ctx = assembler.assemble_file_page(
-            parsed, graph, {}, {}, {}, b"x = 1",
+            parsed,
+            graph,
+            {},
+            {},
+            {},
+            b"x = 1",
             kg_context=kg,
         )
         assert ctx.kg_neighbors == []
@@ -220,11 +267,21 @@ class TestTokenBudgetWithKG:
         kg = _make_kg_file_context()
 
         ctx_with = assembler.assemble_file_page(
-            parsed, graph, {}, {}, {}, b"x = 1",
+            parsed,
+            graph,
+            {},
+            {},
+            {},
+            b"x = 1",
             kg_context=kg,
         )
         ctx_without = assembler.assemble_file_page(
-            parsed, graph, {}, {}, {}, b"x = 1",
+            parsed,
+            graph,
+            {},
+            {},
+            {},
+            b"x = 1",
         )
         assert ctx_with.estimated_tokens >= ctx_without.estimated_tokens
 
@@ -246,10 +303,20 @@ class TestTokenBudgetWithKG:
 class TestFilePageTemplate:
     @pytest.fixture
     def jinja_env(self):
-        from jinja2 import Environment, FileSystemLoader
         from pathlib import Path
 
-        template_dir = Path(__file__).resolve().parents[3] / "packages" / "core" / "src" / "repowise" / "core" / "generation" / "templates"
+        from jinja2 import Environment, FileSystemLoader
+
+        template_dir = (
+            Path(__file__).resolve().parents[3]
+            / "packages"
+            / "core"
+            / "src"
+            / "repowise"
+            / "core"
+            / "generation"
+            / "templates"
+        )
         return Environment(loader=FileSystemLoader(str(template_dir)))
 
     def test_tier1_template_renders_kg_layer(self, jinja_env):

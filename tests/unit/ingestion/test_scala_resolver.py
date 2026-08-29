@@ -44,8 +44,7 @@ def _make_mill_module(repo: Path, module_name: str, package: str, class_name: st
 class TestScalaIndex:
     def test_sbt_subprojects_detected(self, tmp_path: Path) -> None:
         (tmp_path / "build.sbt").write_text(
-            'lazy val core = project.in(file("core"))\n'
-            'lazy val util = project.in(file("util"))\n'
+            'lazy val core = project.in(file("core"))\nlazy val util = project.in(file("util"))\n'
         )
         rel = _make_sbt_project(tmp_path, "core", "com.example", "Engine")
         index = build_scala_index(tmp_path)
@@ -55,8 +54,7 @@ class TestScalaIndex:
 
     def test_mill_modules_detected(self, tmp_path: Path) -> None:
         (tmp_path / "build.sc").write_text(
-            "import mill._\n"
-            "object core extends ScalaModule { def scalaVersion = T(\"3.0.0\") }\n"
+            'import mill._\nobject core extends ScalaModule { def scalaVersion = T("3.0.0") }\n'
         )
         rel = _make_mill_module(tmp_path, "core", "com.example", "Engine")
         index = build_scala_index(tmp_path)

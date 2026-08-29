@@ -2,10 +2,7 @@
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
-
-import pytest
 
 from repowise.core.workspace.contracts import (
     CONTRACTS_FILENAME,
@@ -17,21 +14,19 @@ from repowise.core.workspace.contracts import (
     normalize_contract_id,
     save_contract_store,
 )
+from repowise.core.workspace.extractors.grpc_extractor import (
+    GrpcExtractor,
+)
 from repowise.core.workspace.extractors.http_extractor import (
     HttpExtractor,
     normalize_http_path,
 )
-from repowise.core.workspace.extractors.grpc_extractor import (
-    GrpcExtractor,
-    _extract_service_blocks,
-)
-from repowise.core.workspace.extractors.topic_extractor import TopicExtractor
 from repowise.core.workspace.extractors.service_boundary import (
     ServiceBoundary,
     assign_service,
     detect_service_boundaries,
 )
-
+from repowise.core.workspace.extractors.topic_extractor import TopicExtractor
 
 # ---------------------------------------------------------------------------
 # normalize_http_path
@@ -76,11 +71,15 @@ class TestHttpExtractor:
         fpath.write_text(content, encoding="utf-8")
 
     def test_express_provider(self, tmp_path: Path) -> None:
-        self._write_file(tmp_path, "src/routes.js", """
+        self._write_file(
+            tmp_path,
+            "src/routes.js",
+            """
             const router = require('express').Router();
             router.get('/api/users', handler);
             router.post('/api/users', createHandler);
-        """)
+        """,
+        )
         contracts = HttpExtractor().extract(tmp_path, "backend")
         providers = [c for c in contracts if c.role == "provider"]
         assert len(providers) == 2
@@ -89,31 +88,42 @@ class TestHttpExtractor:
         assert "http::POST::/api/users" in ids
 
     def test_fastapi_provider(self, tmp_path: Path) -> None:
-        self._write_file(tmp_path, "main.py", """
+        self._write_file(
+            tmp_path,
+            "main.py",
+            """
             @app.get("/api/items/{item_id}")
             async def get_item(item_id: int): ...
-        """)
+        """,
+        )
         contracts = HttpExtractor().extract(tmp_path, "api")
         providers = [c for c in contracts if c.role == "provider"]
         assert len(providers) == 1
         assert providers[0].contract_id == "http::GET::/api/items/{param}"
 
     def test_spring_with_class_prefix(self, tmp_path: Path) -> None:
-        self._write_file(tmp_path, "UserController.java", """
+        self._write_file(
+            tmp_path,
+            "UserController.java",
+            """
             @RequestMapping("/api/v1")
             @RestController
             public class UserController {
                 @GetMapping("/users")
                 public List<User> list() { ... }
             }
-        """)
+        """,
+        )
         contracts = HttpExtractor().extract(tmp_path, "backend")
         providers = [c for c in contracts if c.role == "provider"]
         assert len(providers) == 1
         assert providers[0].contract_id == "http::GET::/api/v1/users"
 
     def test_spring_multiple_classes_correct_prefix(self, tmp_path: Path) -> None:
-        self._write_file(tmp_path, "MultiController.java", """
+        self._write_file(
+            tmp_path,
+            "MultiController.java",
+            """
             @RequestMapping("/api/v1")
             @RestController
             public class UserController {
@@ -127,7 +137,8 @@ class TestHttpExtractor:
                 @PostMapping("/admin")
                 public void doAdmin() { ... }
             }
-        """)
+        """,
+        )
         contracts = HttpExtractor().extract(tmp_path, "backend")
         providers = [c for c in contracts if c.role == "provider"]
         ids = {c.contract_id for c in providers}
@@ -137,54 +148,78 @@ class TestHttpExtractor:
         assert "http::GET::/internal/users" not in ids
 
     def test_laravel_provider(self, tmp_path: Path) -> None:
-        self._write_file(tmp_path, "routes/web.php", """
+        self._write_file(
+            tmp_path,
+            "routes/web.php",
+            """
             Route::delete('/posts/{id}', [PostController::class, 'destroy']);
-        """)
+        """,
+        )
         contracts = HttpExtractor().extract(tmp_path, "app")
         providers = [c for c in contracts if c.role == "provider"]
         assert len(providers) == 1
         assert providers[0].contract_id == "http::DELETE::/posts/{param}"
 
     def test_go_provider(self, tmp_path: Path) -> None:
-        self._write_file(tmp_path, "main.go", """
+        self._write_file(
+            tmp_path,
+            "main.go",
+            """
             r.GET("/health", healthHandler)
-        """)
+        """,
+        )
         contracts = HttpExtractor().extract(tmp_path, "svc")
         providers = [c for c in contracts if c.role == "provider"]
         assert len(providers) == 1
         assert providers[0].contract_id == "http::GET::/health"
 
     def test_fetch_consumer(self, tmp_path: Path) -> None:
-        self._write_file(tmp_path, "src/api.ts", """
+        self._write_file(
+            tmp_path,
+            "src/api.ts",
+            """
             const users = await fetch('/api/users');
-        """)
+        """,
+        )
         contracts = HttpExtractor().extract(tmp_path, "frontend")
         consumers = [c for c in contracts if c.role == "consumer"]
         assert len(consumers) == 1
         assert consumers[0].contract_id == "http::GET::/api/users"
 
     def test_fetch_with_method_consumer(self, tmp_path: Path) -> None:
-        self._write_file(tmp_path, "src/api.ts", """
+        self._write_file(
+            tmp_path,
+            "src/api.ts",
+            """
             await fetch('/api/users', { method: 'POST', body: data });
-        """)
+        """,
+        )
         contracts = HttpExtractor().extract(tmp_path, "frontend")
         consumers = [c for c in contracts if c.role == "consumer"]
         assert len(consumers) == 1
         assert consumers[0].contract_id == "http::POST::/api/users"
 
     def test_axios_consumer(self, tmp_path: Path) -> None:
-        self._write_file(tmp_path, "src/client.js", """
+        self._write_file(
+            tmp_path,
+            "src/client.js",
+            """
             const items = await axios.get('/api/items');
-        """)
+        """,
+        )
         contracts = HttpExtractor().extract(tmp_path, "frontend")
         consumers = [c for c in contracts if c.role == "consumer"]
         assert len(consumers) == 1
         assert consumers[0].contract_id == "http::GET::/api/items"
 
     def test_requests_consumer(self, tmp_path: Path) -> None:
-        self._write_file(tmp_path, "client.py", """
+        self._write_file(
+            tmp_path,
+            "client.py",
+            """
             resp = requests.post('http://backend:8000/api/data')
-        """)
+        """,
+        )
         contracts = HttpExtractor().extract(tmp_path, "worker")
         consumers = [c for c in contracts if c.role == "consumer"]
         assert len(consumers) == 1
@@ -213,7 +248,10 @@ class TestGrpcExtractor:
         fpath.write_text(content, encoding="utf-8")
 
     def test_proto_parsing(self, tmp_path: Path) -> None:
-        self._write_file(tmp_path, "auth.proto", """
+        self._write_file(
+            tmp_path,
+            "auth.proto",
+            """
             syntax = "proto3";
             package auth;
 
@@ -221,7 +259,8 @@ class TestGrpcExtractor:
                 rpc Login(LoginRequest) returns (LoginResponse);
                 rpc Logout(LogoutRequest) returns (Empty);
             }
-        """)
+        """,
+        )
         contracts = GrpcExtractor().extract(tmp_path, "auth")
         providers = [c for c in contracts if c.role == "provider"]
         assert len(providers) == 2
@@ -230,7 +269,10 @@ class TestGrpcExtractor:
         assert "grpc::auth.AuthService/Logout" in ids
 
     def test_proto_multiple_services(self, tmp_path: Path) -> None:
-        self._write_file(tmp_path, "api.proto", """
+        self._write_file(
+            tmp_path,
+            "api.proto",
+            """
             syntax = "proto3";
             package api;
 
@@ -241,13 +283,17 @@ class TestGrpcExtractor:
             service OrderService {
                 rpc CreateOrder(CreateOrderReq) returns (Order);
             }
-        """)
+        """,
+        )
         contracts = GrpcExtractor().extract(tmp_path, "api")
         providers = [c for c in contracts if c.role == "provider"]
         assert len(providers) == 2
 
     def test_proto_nested_braces(self, tmp_path: Path) -> None:
-        self._write_file(tmp_path, "svc.proto", """
+        self._write_file(
+            tmp_path,
+            "svc.proto",
+            """
             syntax = "proto3";
             package svc;
 
@@ -259,66 +305,91 @@ class TestGrpcExtractor:
                     };
                 }
             }
-        """)
+        """,
+        )
         contracts = GrpcExtractor().extract(tmp_path, "svc")
         providers = [c for c in contracts if c.role == "provider"]
         assert len(providers) == 1
         assert providers[0].contract_id == "grpc::svc.MyService/DoThing"
 
     def test_go_provider(self, tmp_path: Path) -> None:
-        self._write_file(tmp_path, "server.go", """
+        self._write_file(
+            tmp_path,
+            "server.go",
+            """
             pb.RegisterPaymentServer(grpcServer, &impl{})
-        """)
+        """,
+        )
         contracts = GrpcExtractor().extract(tmp_path, "payment")
         providers = [c for c in contracts if c.role == "provider"]
         assert len(providers) == 1
         assert providers[0].contract_id == "grpc::Payment/*"
 
     def test_go_consumer(self, tmp_path: Path) -> None:
-        self._write_file(tmp_path, "client.go", """
+        self._write_file(
+            tmp_path,
+            "client.go",
+            """
             client := pb.NewPaymentClient(conn)
-        """)
+        """,
+        )
         contracts = GrpcExtractor().extract(tmp_path, "gateway")
         consumers = [c for c in contracts if c.role == "consumer"]
         assert len(consumers) == 1
         assert consumers[0].contract_id == "grpc::Payment/*"
 
     def test_java_provider(self, tmp_path: Path) -> None:
-        self._write_file(tmp_path, "AuthImpl.java", """
+        self._write_file(
+            tmp_path,
+            "AuthImpl.java",
+            """
             @GrpcService
             public class AuthImpl extends AuthGrpc.AuthImplBase {
                 @Override
                 public void login(LoginRequest req, StreamObserver<LoginReply> resp) {}
             }
-        """)
+        """,
+        )
         contracts = GrpcExtractor().extract(tmp_path, "auth")
         providers = [c for c in contracts if c.role == "provider"]
         assert len(providers) == 1
         assert providers[0].contract_id == "grpc::Auth/*"
 
     def test_java_consumer(self, tmp_path: Path) -> None:
-        self._write_file(tmp_path, "Client.java", """
+        self._write_file(
+            tmp_path,
+            "Client.java",
+            """
             var stub = AuthGrpc.newBlockingStub(channel);
-        """)
+        """,
+        )
         contracts = GrpcExtractor().extract(tmp_path, "gateway")
         consumers = [c for c in contracts if c.role == "consumer"]
         assert len(consumers) == 1
         assert consumers[0].contract_id == "grpc::Auth/*"
 
     def test_python_provider(self, tmp_path: Path) -> None:
-        self._write_file(tmp_path, "server.py", """
+        self._write_file(
+            tmp_path,
+            "server.py",
+            """
             add_GreeterServicer_to_server(GreeterServicer(), server)
-        """)
+        """,
+        )
         contracts = GrpcExtractor().extract(tmp_path, "greeter")
         providers = [c for c in contracts if c.role == "provider"]
         assert len(providers) == 1
         assert providers[0].contract_id == "grpc::Greeter/*"
 
     def test_python_consumer_filters_mock(self, tmp_path: Path) -> None:
-        self._write_file(tmp_path, "test_client.py", """
+        self._write_file(
+            tmp_path,
+            "test_client.py",
+            """
             stub = MockGreeterStub(channel)
             real = GreeterStub(channel)
-        """)
+        """,
+        )
         contracts = GrpcExtractor().extract(tmp_path, "test")
         consumers = [c for c in contracts if c.role == "consumer"]
         # MockGreeterStub should be filtered, only GreeterStub remains
@@ -326,10 +397,14 @@ class TestGrpcExtractor:
         assert "Greeter" in consumers[0].contract_id
 
     def test_ts_provider(self, tmp_path: Path) -> None:
-        self._write_file(tmp_path, "auth.controller.ts", """
+        self._write_file(
+            tmp_path,
+            "auth.controller.ts",
+            """
             @GrpcMethod('AuthService', 'Login')
             login(data: LoginRequest): LoginResponse { ... }
-        """)
+        """,
+        )
         contracts = GrpcExtractor().extract(tmp_path, "auth")
         providers = [c for c in contracts if c.role == "provider"]
         assert len(providers) == 1
@@ -348,10 +423,14 @@ class TestTopicExtractor:
         fpath.write_text(content, encoding="utf-8")
 
     def test_kafka_listener_consumer(self, tmp_path: Path) -> None:
-        self._write_file(tmp_path, "Consumer.java", """
+        self._write_file(
+            tmp_path,
+            "Consumer.java",
+            """
             @KafkaListener(topics = "orders")
             public void listen(String message) {}
-        """)
+        """,
+        )
         contracts = TopicExtractor().extract(tmp_path, "worker")
         consumers = [c for c in contracts if c.role == "consumer"]
         assert len(consumers) == 1
@@ -359,28 +438,40 @@ class TestTopicExtractor:
         assert consumers[0].meta["broker"] == "kafka"
 
     def test_kafka_template_provider(self, tmp_path: Path) -> None:
-        self._write_file(tmp_path, "Publisher.java", """
+        self._write_file(
+            tmp_path,
+            "Publisher.java",
+            """
             kafkaTemplate.send("orders", payload);
-        """)
+        """,
+        )
         contracts = TopicExtractor().extract(tmp_path, "api")
         providers = [c for c in contracts if c.role == "provider"]
         assert len(providers) == 1
         assert providers[0].contract_id == "topic::orders"
 
     def test_kafka_node_provider(self, tmp_path: Path) -> None:
-        self._write_file(tmp_path, "producer.js", """
+        self._write_file(
+            tmp_path,
+            "producer.js",
+            """
             await producer.send({ topic: 'payments', messages });
-        """)
+        """,
+        )
         contracts = TopicExtractor().extract(tmp_path, "svc")
         providers = [c for c in contracts if c.role == "provider"]
         assert len(providers) == 1
         assert providers[0].contract_id == "topic::payments"
 
     def test_rabbitmq_listener_consumer(self, tmp_path: Path) -> None:
-        self._write_file(tmp_path, "Worker.java", """
+        self._write_file(
+            tmp_path,
+            "Worker.java",
+            """
             @RabbitListener(queues = "jobs")
             public void process(Message msg) {}
-        """)
+        """,
+        )
         contracts = TopicExtractor().extract(tmp_path, "worker")
         consumers = [c for c in contracts if c.role == "consumer"]
         assert len(consumers) == 1
@@ -388,9 +479,13 @@ class TestTopicExtractor:
         assert consumers[0].meta["broker"] == "rabbitmq"
 
     def test_nats_subscribe_consumer(self, tmp_path: Path) -> None:
-        self._write_file(tmp_path, "listener.go", """
+        self._write_file(
+            tmp_path,
+            "listener.go",
+            """
             nc.Subscribe("events.created", handler)
-        """)
+        """,
+        )
         contracts = TopicExtractor().extract(tmp_path, "svc")
         consumers = [c for c in contracts if c.role == "consumer"]
         assert len(consumers) == 1
@@ -398,19 +493,27 @@ class TestTopicExtractor:
         assert consumers[0].meta["broker"] == "nats"
 
     def test_nats_publish_provider(self, tmp_path: Path) -> None:
-        self._write_file(tmp_path, "notifier.go", """
+        self._write_file(
+            tmp_path,
+            "notifier.go",
+            """
             nc.Publish("events.created", data)
-        """)
+        """,
+        )
         contracts = TopicExtractor().extract(tmp_path, "notifier")
         providers = [c for c in contracts if c.role == "provider"]
         assert len(providers) == 1
         assert providers[0].contract_id == "topic::events.created"
 
     def test_dedup_same_pattern_in_file(self, tmp_path: Path) -> None:
-        self._write_file(tmp_path, "multi.java", """
+        self._write_file(
+            tmp_path,
+            "multi.java",
+            """
             kafkaTemplate.send("orders", payload1);
             kafkaTemplate.send("orders", payload2);
-        """)
+        """,
+        )
         contracts = TopicExtractor().extract(tmp_path, "svc")
         # Same topic, same role, same file → deduplicated
         providers = [c for c in contracts if c.role == "provider"]
@@ -535,7 +638,12 @@ class TestMatchContracts:
     def test_exact_match_creates_link(self) -> None:
         contracts = [
             self._contract(repo="backend", role="provider", contract_id="http::GET::/api/users"),
-            self._contract(repo="frontend", role="consumer", contract_id="http::GET::/api/users", file_path="client.ts"),
+            self._contract(
+                repo="frontend",
+                role="consumer",
+                contract_id="http::GET::/api/users",
+                file_path="client.ts",
+            ),
         ]
         links = match_contracts(contracts)
         assert len(links) == 1
@@ -561,15 +669,31 @@ class TestMatchContracts:
     def test_http_wildcard_method(self) -> None:
         contracts = [
             self._contract(repo="backend", role="provider", contract_id="http::GET::/api/orders"),
-            self._contract(repo="frontend", role="consumer", contract_id="http::*::/api/orders", file_path="c.ts"),
+            self._contract(
+                repo="frontend",
+                role="consumer",
+                contract_id="http::*::/api/orders",
+                file_path="c.ts",
+            ),
         ]
         links = match_contracts(contracts)
         assert len(links) == 1
 
     def test_grpc_wildcard_service(self) -> None:
         contracts = [
-            self._contract(repo="auth", role="provider", contract_id="grpc::auth.AuthService/Login", contract_type="grpc"),
-            self._contract(repo="gateway", role="consumer", contract_id="grpc::auth.AuthService/*", contract_type="grpc", file_path="gw.go"),
+            self._contract(
+                repo="auth",
+                role="provider",
+                contract_id="grpc::auth.AuthService/Login",
+                contract_type="grpc",
+            ),
+            self._contract(
+                repo="gateway",
+                role="consumer",
+                contract_id="grpc::auth.AuthService/*",
+                contract_type="grpc",
+                file_path="gw.go",
+            ),
         ]
         links = match_contracts(contracts)
         assert len(links) == 1
@@ -577,7 +701,12 @@ class TestMatchContracts:
     def test_no_match(self) -> None:
         contracts = [
             self._contract(repo="backend", role="provider", contract_id="http::GET::/api/users"),
-            self._contract(repo="frontend", role="consumer", contract_id="http::GET::/api/orders", file_path="c.ts"),
+            self._contract(
+                repo="frontend",
+                role="consumer",
+                contract_id="http::GET::/api/orders",
+                file_path="c.ts",
+            ),
         ]
         links = match_contracts(contracts)
         assert len(links) == 0
@@ -585,8 +714,18 @@ class TestMatchContracts:
     def test_multiple_consumers_for_one_provider(self) -> None:
         contracts = [
             self._contract(repo="backend", role="provider", contract_id="http::GET::/api/users"),
-            self._contract(repo="frontend", role="consumer", contract_id="http::GET::/api/users", file_path="c1.ts"),
-            self._contract(repo="mobile", role="consumer", contract_id="http::GET::/api/users", file_path="c2.ts"),
+            self._contract(
+                repo="frontend",
+                role="consumer",
+                contract_id="http::GET::/api/users",
+                file_path="c1.ts",
+            ),
+            self._contract(
+                repo="mobile",
+                role="consumer",
+                contract_id="http::GET::/api/users",
+                file_path="c2.ts",
+            ),
         ]
         links = match_contracts(contracts)
         assert len(links) == 2

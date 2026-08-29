@@ -304,9 +304,9 @@ def _walk_function_body(
         _parent = node.parent
         is_flat_match_arm = False
         if node.type in lmap.case_kinds and _parent is not None:
-            if _parent.id in flat_match_ids:
-                is_flat_match_arm = True
-            elif _parent.parent is not None and _parent.parent.id in flat_match_ids:
+            if _parent.id in flat_match_ids or (
+                _parent.parent is not None and _parent.parent.id in flat_match_ids
+            ):
                 is_flat_match_arm = True
 
         if is_flat_match_arm:

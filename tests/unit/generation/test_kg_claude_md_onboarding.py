@@ -14,17 +14,15 @@ from repowise.core.generation.editor_files.data import (
     KGLayerSummary,
     KGTourStepSummary,
 )
+from repowise.core.generation.kg_context import KnowledgeGraphContext
 from repowise.core.generation.onboarding.signals import OnboardingSignals
+from repowise.core.generation.onboarding.subkinds.codebase_map import (
+    CodebaseMapContext,
+)
 from repowise.core.generation.onboarding.subkinds.how_it_works import (
     HowItWorksContext,
     _build,
 )
-from repowise.core.generation.onboarding.subkinds.codebase_map import (
-    CodebaseMapContext,
-    _build as _build_codebase_map,
-)
-from repowise.core.generation.kg_context import KnowledgeGraphContext
-
 
 # ---------------------------------------------------------------------------
 # Template helpers
@@ -188,7 +186,12 @@ class TestHowItWorksWithTour:
             repo_name="test",
             archetype="service",
             kg_tour_steps=[
-                {"order": 1, "title": "Entry", "description": "Start here", "nodeIds": ["file:src/main.py"]},
+                {
+                    "order": 1,
+                    "title": "Entry",
+                    "description": "Start here",
+                    "nodeIds": ["file:src/main.py"],
+                },
             ],
         )
         assert len(ctx.kg_tour_steps) == 1
@@ -200,8 +203,18 @@ class TestHowItWorksWithTour:
             archetype="service",
             archetype_evidence=["framework detected"],
             kg_tour_steps=[
-                {"order": 1, "title": "Entry Point", "description": "Start here", "nodeIds": ["file:src/main.py"]},
-                {"order": 2, "title": "Processing", "description": "Core logic", "nodeIds": ["file:src/process.py"]},
+                {
+                    "order": 1,
+                    "title": "Entry Point",
+                    "description": "Start here",
+                    "nodeIds": ["file:src/main.py"],
+                },
+                {
+                    "order": 2,
+                    "title": "Processing",
+                    "description": "Core logic",
+                    "nodeIds": ["file:src/process.py"],
+                },
             ],
         )
         rendered = tmpl.render(ctx=ctx)
@@ -279,7 +292,11 @@ class TestCodebaseMapWithLayers:
             total_files=10,
             total_loc=500,
             kg_layers=[
-                {"name": "Core", "description": "Core business logic", "nodeIds": ["file:a.py", "file:b.py"]},
+                {
+                    "name": "Core",
+                    "description": "Core business logic",
+                    "nodeIds": ["file:a.py", "file:b.py"],
+                },
                 {"name": "API", "description": "REST API layer", "nodeIds": ["file:c.py"]},
             ],
         )

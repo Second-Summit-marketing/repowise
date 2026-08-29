@@ -14,6 +14,7 @@ import fnmatch
 
 def _matches(path: str) -> bool:
     from repowise.core.analysis.dead_code.constants import _NEVER_FLAG_PATTERNS
+
     return any(fnmatch.fnmatch(path, p) for p in _NEVER_FLAG_PATTERNS)
 
 
@@ -92,6 +93,7 @@ class TestNeverFlagDoesNotLeak:
 class TestEntryPointSymbolNames:
     def test_nextjs_route_exports_included(self):
         from repowise.core.analysis.dead_code.analyzer import _ENTRY_POINT_SYMBOL_NAMES
+
         for name in (
             "generateStaticParams",
             "generateMetadata",
@@ -103,6 +105,7 @@ class TestEntryPointSymbolNames:
 
     def test_remix_route_exports_included(self):
         from repowise.core.analysis.dead_code.analyzer import _ENTRY_POINT_SYMBOL_NAMES
+
         for name in ("ErrorBoundary", "HydrateFallback", "clientLoader", "shouldRevalidate"):
             assert name in _ENTRY_POINT_SYMBOL_NAMES
 
@@ -110,5 +113,6 @@ class TestEntryPointSymbolNames:
         # These names are too common to blanket-exempt — they'd mask
         # genuine dead code in non-route files across every language.
         from repowise.core.analysis.dead_code.analyzer import _ENTRY_POINT_SYMBOL_NAMES
+
         for name in ("load", "action", "loader", "meta", "metadata", "config", "headers"):
             assert name not in _ENTRY_POINT_SYMBOL_NAMES

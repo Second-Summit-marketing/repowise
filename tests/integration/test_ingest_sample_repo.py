@@ -241,17 +241,13 @@ class TestIngestSampleRepo:
     def test_symbol_nodes_exist(self, ingestion_result) -> None:
         """Verify that the graph contains symbol-level nodes."""
         graph = ingestion_result["graph"]
-        symbol_nodes = [
-            n for n, d in graph.nodes(data=True) if d.get("node_type") == "symbol"
-        ]
+        symbol_nodes = [n for n, d in graph.nodes(data=True) if d.get("node_type") == "symbol"]
         assert len(symbol_nodes) > 0, "Graph should contain symbol nodes"
 
     def test_calls_edges_exist(self, ingestion_result) -> None:
         """Verify that CALLS edges were resolved between symbol nodes."""
         graph = ingestion_result["graph"]
-        call_edges = [
-            (u, v) for u, v, d in graph.edges(data=True) if d.get("edge_type") == "calls"
-        ]
+        call_edges = [(u, v) for u, v, d in graph.edges(data=True) if d.get("edge_type") == "calls"]
         # The sample repo has functions calling other functions
         assert len(call_edges) >= 0  # may be 0 for small sample repos
 
@@ -303,11 +299,7 @@ class TestIngestSampleRepo:
     def test_rust_trait_impl_heritage_extracted(self, ingestion_result) -> None:
         """Rust std trait impls (Default, Debug, etc.) are filtered as builtins."""
         calc_file = next(
-            (
-                p
-                for p in ingestion_result["parsed"]
-                if p.file_info.path.endswith("calculator.rs")
-            ),
+            (p for p in ingestion_result["parsed"] if p.file_info.path.endswith("calculator.rs")),
             None,
         )
         assert calc_file is not None

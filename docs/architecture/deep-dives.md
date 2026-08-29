@@ -65,20 +65,20 @@ Repowise handles this with multiple layers of filtering, including **dynamic imp
 
 ```python
 _DEFAULT_DYNAMIC_PATTERNS = (
-    "*Plugin",       # Plugin discovery systems
-    "*Handler",      # Event handler registration
-    "*Adapter",      # Adapter patterns
-    "*Middleware",    # Middleware chains
-    "*Mixin",        # Mixin classes
-    "*Command",      # CLI/management commands
-    "register_*",    # Registration functions
-    "on_*",          # Event callbacks
-    "*_view",        # Django/Flask views
-    "*_endpoint",    # API endpoints
-    "*_route",       # Route handlers
-    "*_callback",    # Callback functions
-    "*_signal",      # Signal handlers
-    "*_task",        # Background tasks
+    "*Plugin",  # Plugin discovery systems
+    "*Handler",  # Event handler registration
+    "*Adapter",  # Adapter patterns
+    "*Middleware",  # Middleware chains
+    "*Mixin",  # Mixin classes
+    "*Command",  # CLI/management commands
+    "register_*",  # Registration functions
+    "on_*",  # Event callbacks
+    "*_view",  # Django/Flask views
+    "*_endpoint",  # API endpoints
+    "*_route",  # Route handlers
+    "*_callback",  # Callback functions
+    "*_signal",  # Signal handlers
+    "*_task",  # Background tasks
 )
 ```
 

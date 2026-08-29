@@ -321,18 +321,21 @@ class TestNumstatParsing:
         now = datetime.now(UTC)
         recent_ts = int((now - timedelta(days=5)).timestamp())
 
-        raw = self._build_log_output("src/app.py", [
-            {
-                "sha": "aaa11111",
-                "ts": recent_ts,
-                "subject": "feat: big change",
-                "numstat_lines": [
-                    ("100", "50", "src/app.py"),       # target: should count
-                    ("500", "300", "src/other.py"),     # not target: must NOT count
-                    ("200", "100", "src/utils.py"),     # not target: must NOT count
-                ],
-            },
-        ])
+        raw = self._build_log_output(
+            "src/app.py",
+            [
+                {
+                    "sha": "aaa11111",
+                    "ts": recent_ts,
+                    "subject": "feat: big change",
+                    "numstat_lines": [
+                        ("100", "50", "src/app.py"),  # target: should count
+                        ("500", "300", "src/other.py"),  # not target: must NOT count
+                        ("200", "100", "src/utils.py"),  # not target: must NOT count
+                    ],
+                },
+            ],
+        )
         mock_repo.git.log.return_value = raw
 
         meta = indexer._index_file("src/app.py", mock_repo)
@@ -348,16 +351,19 @@ class TestNumstatParsing:
 
         recent_ts = int((datetime.now(UTC) - timedelta(days=5)).timestamp())
 
-        raw = self._build_log_output("icon.png", [
-            {
-                "sha": "bbb22222",
-                "ts": recent_ts,
-                "subject": "feat: add icon",
-                "numstat_lines": [
-                    ("-", "-", "icon.png"),
-                ],
-            },
-        ])
+        raw = self._build_log_output(
+            "icon.png",
+            [
+                {
+                    "sha": "bbb22222",
+                    "ts": recent_ts,
+                    "subject": "feat: add icon",
+                    "numstat_lines": [
+                        ("-", "-", "icon.png"),
+                    ],
+                },
+            ],
+        )
         mock_repo.git.log.return_value = raw
 
         meta = indexer._index_file("icon.png", mock_repo)

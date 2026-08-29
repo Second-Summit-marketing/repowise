@@ -1,4 +1,4 @@
-﻿"""MCP Tool: get_graph_metrics — importance metrics for a file or symbol.
+"""MCP Tool: get_graph_metrics — importance metrics for a file or symbol.
 
 Returns PageRank, betweenness centrality, community info, degree counts,
 and percentile ranks. Helps Claude Code assess how central/important a
@@ -17,14 +17,13 @@ from repowise.core.persistence.crud import (
     get_node_degree_counts,
 )
 from repowise.core.persistence.database import get_session
-from repowise.core.persistence.models import GraphNode
+from repowise.core.registry import mcp_tool_registry as mcp
 from repowise.server.mcp_server._helpers import (
     _get_repo,
     _resolve_repo_context,
     _unsupported_repo_all,
 )
 from repowise.server.mcp_server._meta import build_meta as _build_meta
-from repowise.core.registry import mcp_tool_registry as mcp
 
 
 def _percentile_rank(value: float, all_values: list[float]) -> int:

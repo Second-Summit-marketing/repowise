@@ -2,7 +2,6 @@
 """Extract data from fastapi/.repowise/wiki.db into static JSON files for the hosted frontend demo."""
 
 import json
-import os
 import sqlite3
 from collections import defaultdict
 from pathlib import Path
@@ -44,20 +43,23 @@ def extract_repo(cur):
 
 def extract_stats(cur):
     file_count = cur.execute(
-        "SELECT COUNT(*) FROM graph_nodes WHERE repository_id = ? AND node_type = 'file'", (REPO_ID,)
+        "SELECT COUNT(*) FROM graph_nodes WHERE repository_id = ? AND node_type = 'file'",
+        (REPO_ID,),
     ).fetchone()[0]
     symbol_count = cur.execute(
         "SELECT COUNT(*) FROM wiki_symbols WHERE repository_id = ?", (REPO_ID,)
     ).fetchone()[0]
     entry_point_count = cur.execute(
-        "SELECT COUNT(*) FROM graph_nodes WHERE repository_id = ? AND is_entry_point = 1", (REPO_ID,)
+        "SELECT COUNT(*) FROM graph_nodes WHERE repository_id = ? AND is_entry_point = 1",
+        (REPO_ID,),
     ).fetchone()[0]
 
     total_pages = cur.execute(
         "SELECT COUNT(*) FROM wiki_pages WHERE repository_id = ?", (REPO_ID,)
     ).fetchone()[0]
     fresh_pages = cur.execute(
-        "SELECT COUNT(*) FROM wiki_pages WHERE repository_id = ? AND freshness_status = 'fresh'", (REPO_ID,)
+        "SELECT COUNT(*) FROM wiki_pages WHERE repository_id = ? AND freshness_status = 'fresh'",
+        (REPO_ID,),
     ).fetchone()[0]
     doc_coverage = round((fresh_pages / total_pages * 100) if total_pages else 0, 1)
     freshness_score = round(
@@ -68,7 +70,8 @@ def extract_stats(cur):
         2,
     )
     dead_export_count = cur.execute(
-        "SELECT COUNT(*) FROM dead_code_findings WHERE repository_id = ? AND kind = 'unused_export'", (REPO_ID,)
+        "SELECT COUNT(*) FROM dead_code_findings WHERE repository_id = ? AND kind = 'unused_export'",
+        (REPO_ID,),
     ).fetchone()[0]
 
     stats = {
@@ -143,18 +146,20 @@ def extract_graph(cur):
            FROM graph_nodes WHERE repository_id = ?""",
         (REPO_ID,),
     ):
-        nodes.append({
-            "node_id": r[0],
-            "node_type": r[1],
-            "language": r[2],
-            "symbol_count": r[3],
-            "pagerank": round(r[4], 6),
-            "betweenness": round(r[5], 6),
-            "community_id": r[6],
-            "is_test": bool(r[7]),
-            "is_entry_point": bool(r[8]),
-            "has_doc": r[0] in doc_paths,
-        })
+        nodes.append(
+            {
+                "node_id": r[0],
+                "node_type": r[1],
+                "language": r[2],
+                "symbol_count": r[3],
+                "pagerank": round(r[4], 6),
+                "betweenness": round(r[5], 6),
+                "community_id": r[6],
+                "is_test": bool(r[7]),
+                "is_entry_point": bool(r[8]),
+                "has_doc": r[0] in doc_paths,
+            }
+        )
 
     links = []
     for r in cur.execute(
@@ -163,11 +168,13 @@ def extract_graph(cur):
         (REPO_ID,),
     ):
         names = json.loads(r[2]) if r[2] else []
-        links.append({
-            "source": r[0],
-            "target": r[1],
-            "imported_names": names,
-        })
+        links.append(
+            {
+                "source": r[0],
+                "target": r[1],
+                "imported_names": names,
+            }
+        )
 
     graph = {"nodes": nodes, "links": links}
     write_json("graph.json", graph)
@@ -186,24 +193,26 @@ def extract_symbols(cur):
 
     symbols = []
     for r in rows:
-        symbols.append({
-            "id": r[0],
-            "repository_id": r[1],
-            "file_path": r[2],
-            "symbol_id": r[3],
-            "name": r[4],
-            "qualified_name": r[5],
-            "kind": r[6],
-            "signature": r[7],
-            "start_line": r[8],
-            "end_line": r[9],
-            "docstring": r[10],
-            "visibility": r[11],
-            "is_async": bool(r[12]),
-            "complexity_estimate": r[13],
-            "language": r[14],
-            "parent_name": r[15],
-        })
+        symbols.append(
+            {
+                "id": r[0],
+                "repository_id": r[1],
+                "file_path": r[2],
+                "symbol_id": r[3],
+                "name": r[4],
+                "qualified_name": r[5],
+                "kind": r[6],
+                "signature": r[7],
+                "start_line": r[8],
+                "end_line": r[9],
+                "docstring": r[10],
+                "visibility": r[11],
+                "is_async": bool(r[12]),
+                "complexity_estimate": r[13],
+                "language": r[14],
+                "parent_name": r[15],
+            }
+        )
 
     write_json("symbols.json", symbols)
     print(f"  -> {len(symbols)} symbols")
@@ -223,21 +232,23 @@ def extract_hotspots(cur):
     hotspots = []
     for r in rows:
         cats = json.loads(r[12]) if r[12] else {}
-        hotspots.append({
-            "file_path": r[0],
-            "commit_count_90d": r[1],
-            "commit_count_30d": r[2],
-            "churn_percentile": round(r[3], 4),
-            "primary_owner": r[4],
-            "is_hotspot": bool(r[5]),
-            "is_stable": bool(r[6]),
-            "bus_factor": r[7],
-            "contributor_count": r[8],
-            "lines_added_90d": r[9],
-            "lines_deleted_90d": r[10],
-            "avg_commit_size": round(r[11], 1),
-            "commit_categories": cats,
-        })
+        hotspots.append(
+            {
+                "file_path": r[0],
+                "commit_count_90d": r[1],
+                "commit_count_30d": r[2],
+                "churn_percentile": round(r[3], 4),
+                "primary_owner": r[4],
+                "is_hotspot": bool(r[5]),
+                "is_stable": bool(r[6]),
+                "bus_factor": r[7],
+                "contributor_count": r[8],
+                "lines_added_90d": r[9],
+                "lines_deleted_90d": r[10],
+                "avg_commit_size": round(r[11], 1),
+                "commit_categories": cats,
+            }
+        )
 
     write_json("hotspots.json", hotspots)
     print(f"  -> {len(hotspots)} hotspots")
@@ -253,9 +264,12 @@ def extract_git_summary(cur):
     stable_count = cur.execute(
         "SELECT COUNT(*) FROM git_metadata WHERE repository_id = ? AND is_stable = 1", (REPO_ID,)
     ).fetchone()[0]
-    avg_churn = cur.execute(
-        "SELECT AVG(churn_percentile) FROM git_metadata WHERE repository_id = ?", (REPO_ID,)
-    ).fetchone()[0] or 0
+    avg_churn = (
+        cur.execute(
+            "SELECT AVG(churn_percentile) FROM git_metadata WHERE repository_id = ?", (REPO_ID,)
+        ).fetchone()[0]
+        or 0
+    )
 
     # Top owners
     owner_counts = defaultdict(int)
@@ -300,13 +314,15 @@ def extract_ownership(cur):
         if owner:
             module_map[module]["owners"][owner] += 1
 
-        file_ownership.append({
-            "module_path": fp,
-            "primary_owner": owner,
-            "owner_pct": round(pct, 1) if pct else None,
-            "file_count": 1,
-            "is_silo": bf <= 1 if bf else False,
-        })
+        file_ownership.append(
+            {
+                "module_path": fp,
+                "primary_owner": owner,
+                "owner_pct": round(pct, 1) if pct else None,
+                "file_count": 1,
+                "is_silo": bf <= 1 if bf else False,
+            }
+        )
 
     module_ownership = []
     for mod, data in sorted(module_map.items()):
@@ -319,13 +335,15 @@ def extract_ownership(cur):
             top_owner = None
             top_pct = None
         is_silo = len(owners) <= 1
-        module_ownership.append({
-            "module_path": mod,
-            "primary_owner": top_owner,
-            "owner_pct": top_pct,
-            "file_count": file_count,
-            "is_silo": is_silo,
-        })
+        module_ownership.append(
+            {
+                "module_path": mod,
+                "primary_owner": top_owner,
+                "owner_pct": top_pct,
+                "file_count": file_count,
+                "is_silo": is_silo,
+            }
+        )
 
     write_json("ownership-module.json", module_ownership)
     write_json("ownership-file.json", file_ownership)
@@ -376,13 +394,16 @@ def extract_dead_code(cur):
             conf_summary["low"] += 1
 
     write_json("dead-code.json", findings)
-    write_json("dead-code-summary.json", {
-        "total_findings": len(findings),
-        "confidence_summary": conf_summary,
-        "deletable_lines": deletable_lines,
-        "total_lines": total_lines,
-        "by_kind": dict(by_kind),
-    })
+    write_json(
+        "dead-code-summary.json",
+        {
+            "total_findings": len(findings),
+            "confidence_summary": conf_summary,
+            "deletable_lines": deletable_lines,
+            "total_lines": total_lines,
+            "by_kind": dict(by_kind),
+        },
+    )
     print(f"  -> {len(findings)} findings")
 
 
@@ -400,30 +421,32 @@ def extract_decisions(cur):
 
     decisions = []
     for r in rows:
-        decisions.append({
-            "id": r[0],
-            "repository_id": r[1],
-            "title": r[2],
-            "status": r[3],
-            "context": r[4],
-            "decision": r[5],
-            "rationale": r[6],
-            "alternatives": json.loads(r[7]) if r[7] else [],
-            "consequences": json.loads(r[8]) if r[8] else [],
-            "affected_files": json.loads(r[9]) if r[9] else [],
-            "affected_modules": json.loads(r[10]) if r[10] else [],
-            "tags": json.loads(r[11]) if r[11] else [],
-            "evidence_commits": json.loads(r[12]) if r[12] else [],
-            "source": r[13],
-            "evidence_file": r[14],
-            "evidence_line": r[15],
-            "confidence": round(r[16], 2),
-            "staleness_score": round(r[17], 2),
-            "superseded_by": r[18],
-            "last_code_change": r[19],
-            "created_at": r[20],
-            "updated_at": r[21],
-        })
+        decisions.append(
+            {
+                "id": r[0],
+                "repository_id": r[1],
+                "title": r[2],
+                "status": r[3],
+                "context": r[4],
+                "decision": r[5],
+                "rationale": r[6],
+                "alternatives": json.loads(r[7]) if r[7] else [],
+                "consequences": json.loads(r[8]) if r[8] else [],
+                "affected_files": json.loads(r[9]) if r[9] else [],
+                "affected_modules": json.loads(r[10]) if r[10] else [],
+                "tags": json.loads(r[11]) if r[11] else [],
+                "evidence_commits": json.loads(r[12]) if r[12] else [],
+                "source": r[13],
+                "evidence_file": r[14],
+                "evidence_line": r[15],
+                "confidence": round(r[16], 2),
+                "staleness_score": round(r[17], 2),
+                "superseded_by": r[18],
+                "last_code_change": r[19],
+                "created_at": r[20],
+                "updated_at": r[21],
+            }
+        )
 
     write_json("decisions.json", decisions)
     print(f"  -> {len(decisions)} decisions")

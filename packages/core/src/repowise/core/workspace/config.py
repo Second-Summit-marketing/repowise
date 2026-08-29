@@ -110,10 +110,7 @@ class ContractConfig:
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> ContractConfig:
-        manual = [
-            ManualContractLink.from_dict(ml)
-            for ml in data.get("manual_links", [])
-        ]
+        manual = [ManualContractLink.from_dict(ml) for ml in data.get("manual_links", [])]
         return cls(
             detect_http=bool(data.get("detect_http", True)),
             detect_grpc=bool(data.get("detect_grpc", True)),
@@ -144,11 +141,13 @@ class WorkspaceConfig:
         }
         # Only include contracts section if non-default
         contracts_d = self.contracts.to_dict()
-        if self.contracts.manual_links or not all([
-            self.contracts.detect_http,
-            self.contracts.detect_grpc,
-            self.contracts.detect_topics,
-        ]):
+        if self.contracts.manual_links or not all(
+            [
+                self.contracts.detect_http,
+                self.contracts.detect_grpc,
+                self.contracts.detect_topics,
+            ]
+        ):
             d["contracts"] = contracts_d
         return d
 

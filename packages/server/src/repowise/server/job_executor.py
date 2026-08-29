@@ -86,9 +86,7 @@ class JobProgressCallback:
             self._sync_job_status()
 
     def on_message(self, level: str, text: str) -> None:
-        getattr(logger, level, logger.info)(
-            text, job_id=self._job_id, phase=self._phase
-        )
+        getattr(logger, level, logger.info)(text, job_id=self._job_id, phase=self._phase)
 
     def _sync_job_status(self, *, force: bool = False) -> None:
         """Fire-and-forget progress update in the current event loop.
@@ -211,7 +209,9 @@ async def execute_job(
             repo = await get_repository(session, job.repository_id)
             if repo is None:
                 logger.error("repo_not_found", job_id=job_id, repo_id=job.repository_id)
-                await update_job_status(session, job_id, "failed", error_message="Repository not found")
+                await update_job_status(
+                    session, job_id, "failed", error_message="Repository not found"
+                )
                 return
 
             repo_path = repo.local_path
@@ -257,7 +257,11 @@ async def execute_job(
         incremental_pages: list = []
         if not is_full_resync and llm_client is not None:
             incremental_pages = await _incremental_page_regen(
-                Path(repo_path), result, llm_client, config, progress,
+                Path(repo_path),
+                result,
+                llm_client,
+                config,
+                progress,
             )
 
         # ---- Persist results -----------------------------------------------
@@ -439,7 +443,9 @@ async def _incremental_page_regen(
             return []
 
         cascade_budget = compute_adaptive_budget(file_diffs, result.file_count)
-        affected = detector.get_affected_pages(file_diffs, result.graph_builder.graph(), cascade_budget)
+        affected = detector.get_affected_pages(
+            file_diffs, result.graph_builder.graph(), cascade_budget
+        )
 
         if not affected.regenerate:
             logger.info("incremental_page_regen_skipped", reason="no_affected_pages")

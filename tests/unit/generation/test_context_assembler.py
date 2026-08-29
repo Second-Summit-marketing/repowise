@@ -318,7 +318,9 @@ def test_assemble_module_page_threads_phase2_signals(
         sample_source_bytes,
     )
     decisions = [{"title": "X", "decision": "Y", "rationale": ""}]
-    dead = [{"symbol_name": "foo", "reason": "no callers", "confidence": 0.9, "safe_to_delete": True}]
+    dead = [
+        {"symbol_name": "foo", "reason": "no callers", "confidence": 0.9, "safe_to_delete": True}
+    ]
     externals = [{"name": "fastapi", "category": "framework", "ecosystem": "pypi"}]
     ctx = assembler.assemble_module_page(
         "auth/login",

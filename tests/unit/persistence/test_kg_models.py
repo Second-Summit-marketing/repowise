@@ -22,8 +22,18 @@ async def repo(async_session):
 
 async def test_upsert_kg_layers_creates_layers(async_session, repo):
     layers = [
-        {"id": "layer:cli", "name": "CLI", "description": "Command line", "nodeIds": ["file:main.py"]},
-        {"id": "layer:core", "name": "Core", "description": "Core logic", "nodeIds": ["file:core.py"]},
+        {
+            "id": "layer:cli",
+            "name": "CLI",
+            "description": "Command line",
+            "nodeIds": ["file:main.py"],
+        },
+        {
+            "id": "layer:core",
+            "name": "Core",
+            "description": "Core logic",
+            "nodeIds": ["file:core.py"],
+        },
     ]
     await upsert_kg_layers(async_session, repo.id, layers)
     result = await get_kg_layers(async_session, repo.id)
@@ -35,8 +45,12 @@ async def test_upsert_kg_layers_creates_layers(async_session, repo):
 
 async def test_upsert_kg_layers_replaces_on_reinit(async_session, repo):
     """Verify delete-then-insert: old layers don't persist."""
-    await upsert_kg_layers(async_session, repo.id, [{"id": "layer:old", "name": "Old", "nodeIds": []}])
-    await upsert_kg_layers(async_session, repo.id, [{"id": "layer:new", "name": "New", "nodeIds": []}])
+    await upsert_kg_layers(
+        async_session, repo.id, [{"id": "layer:old", "name": "Old", "nodeIds": []}]
+    )
+    await upsert_kg_layers(
+        async_session, repo.id, [{"id": "layer:new", "name": "New", "nodeIds": []}]
+    )
     result = await get_kg_layers(async_session, repo.id)
     assert len(result) == 1
     assert result[0].layer_id == "layer:new"
@@ -70,8 +84,18 @@ async def test_upsert_kg_layers_node_ids_key_variants(async_session, repo):
 
 async def test_upsert_kg_tour_steps(async_session, repo):
     steps = [
-        {"order": 1, "title": "Entry Point", "description": "Start here", "nodeIds": ["file:main.py"]},
-        {"order": 2, "title": "Core Logic", "description": "Then here", "nodeIds": ["file:core.py"]},
+        {
+            "order": 1,
+            "title": "Entry Point",
+            "description": "Start here",
+            "nodeIds": ["file:main.py"],
+        },
+        {
+            "order": 2,
+            "title": "Core Logic",
+            "description": "Then here",
+            "nodeIds": ["file:core.py"],
+        },
     ]
     await upsert_kg_tour_steps(async_session, repo.id, steps)
     result = await get_kg_tour_steps(async_session, repo.id)
@@ -84,11 +108,13 @@ async def test_upsert_kg_tour_steps(async_session, repo):
 async def test_upsert_kg_tour_steps_replaces(async_session, repo):
     """Tour steps replaced on re-init."""
     await upsert_kg_tour_steps(
-        async_session, repo.id,
+        async_session,
+        repo.id,
         [{"order": 1, "title": "Old", "nodeIds": []}],
     )
     await upsert_kg_tour_steps(
-        async_session, repo.id,
+        async_session,
+        repo.id,
         [{"order": 1, "title": "New", "nodeIds": []}],
     )
     result = await get_kg_tour_steps(async_session, repo.id)
@@ -110,7 +136,8 @@ async def test_get_kg_tour_steps_empty_for_new_repo(async_session, repo):
 async def test_kg_layers_description_defaults_empty(async_session, repo):
     """Description defaults to empty string when not provided."""
     await upsert_kg_layers(
-        async_session, repo.id,
+        async_session,
+        repo.id,
         [{"id": "layer:minimal", "name": "Minimal", "nodeIds": []}],
     )
     result = await get_kg_layers(async_session, repo.id)
@@ -119,7 +146,8 @@ async def test_kg_layers_description_defaults_empty(async_session, repo):
 
 async def test_kg_tour_steps_description_defaults_empty(async_session, repo):
     await upsert_kg_tour_steps(
-        async_session, repo.id,
+        async_session,
+        repo.id,
         [{"order": 1, "title": "No desc", "nodeIds": []}],
     )
     result = await get_kg_tour_steps(async_session, repo.id)

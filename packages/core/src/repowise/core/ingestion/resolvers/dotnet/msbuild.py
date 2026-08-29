@@ -26,7 +26,9 @@ class MSBuildProject:
     root_namespace: str | None = None
     assembly_name: str | None = None
     implicit_usings: bool = False
-    project_references: list[Path] = field(default_factory=list)  # absolute paths to referenced .csproj
+    project_references: list[Path] = field(
+        default_factory=list
+    )  # absolute paths to referenced .csproj
     package_references: set[str] = field(default_factory=set)  # NuGet package ids
     project_usings: set[str] = field(default_factory=set)  # <Using Include="X"/> namespaces
 
@@ -109,7 +111,11 @@ def find_directory_build_props(start: Path, repo_root: Path) -> list[Path]:
     cur = start.resolve()
     repo_root = repo_root.resolve()
     while True:
-        for name in ("Directory.Build.props", "Directory.Build.targets", "Directory.Packages.props"):
+        for name in (
+            "Directory.Build.props",
+            "Directory.Build.targets",
+            "Directory.Packages.props",
+        ):
             cand = cur / name
             if cand.exists():
                 out.append(cand)

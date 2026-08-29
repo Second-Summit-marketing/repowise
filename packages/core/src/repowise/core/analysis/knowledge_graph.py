@@ -57,23 +57,49 @@ class KnowledgeGraphResult:
 # Node classification helpers
 # ---------------------------------------------------------------------------
 
-_CONFIG_EXTENSIONS = frozenset({
-    ".yaml", ".yml", ".toml", ".json", ".env", ".ini", ".cfg", ".conf",
-    ".properties", ".xml",
-})
+_CONFIG_EXTENSIONS = frozenset(
+    {
+        ".yaml",
+        ".yml",
+        ".toml",
+        ".json",
+        ".env",
+        ".ini",
+        ".cfg",
+        ".conf",
+        ".properties",
+        ".xml",
+    }
+)
 
-_INFRA_EXTENSIONS = frozenset({
-    ".dockerfile", ".tf", ".hcl",
-})
+_INFRA_EXTENSIONS = frozenset(
+    {
+        ".dockerfile",
+        ".tf",
+        ".hcl",
+    }
+)
 
-_INFRA_NAMES = frozenset({
-    "dockerfile", "makefile", "rakefile", "justfile", "taskfile",
-    "vagrantfile", "procfile",
-})
+_INFRA_NAMES = frozenset(
+    {
+        "dockerfile",
+        "makefile",
+        "rakefile",
+        "justfile",
+        "taskfile",
+        "vagrantfile",
+        "procfile",
+    }
+)
 
-_DOC_EXTENSIONS = frozenset({
-    ".md", ".rst", ".txt", ".adoc",
-})
+_DOC_EXTENSIONS = frozenset(
+    {
+        ".md",
+        ".rst",
+        ".txt",
+        ".adoc",
+    }
+)
 
 
 def _classify_file_type(path: str, language: str, is_config: bool) -> str:
@@ -203,15 +229,17 @@ def build_knowledge_graph_skeleton(
                     kg_type = "class" if sym.kind == "class" else "function"
                     sym_node_id = f"{kg_type}:{path}:{sym.name}"
                     if sym_node_id not in node_id_set:
-                        nodes.append({
-                            "id": sym_node_id,
-                            "type": kg_type,
-                            "filePath": path,
-                            "name": sym.name,
-                            "language": fi.language,
-                            "tags": [],
-                            "summary": "",
-                        })
+                        nodes.append(
+                            {
+                                "id": sym_node_id,
+                                "type": kg_type,
+                                "filePath": path,
+                                "name": sym.name,
+                                "language": fi.language,
+                                "tags": [],
+                                "summary": "",
+                            }
+                        )
                         node_id_set.add(sym_node_id)
 
     # ---- Edges -----------------------------------------------------------
@@ -250,13 +278,15 @@ def build_knowledge_graph_skeleton(
             continue
         seen_edges.add(edge_key)
 
-        edges.append({
-            "source": source_id,
-            "target": target_id,
-            "type": kg_type,
-            "direction": "forward",
-            "weight": data.get("confidence", 1.0),
-        })
+        edges.append(
+            {
+                "source": source_id,
+                "target": target_id,
+                "type": kg_type,
+                "direction": "forward",
+                "weight": data.get("confidence", 1.0),
+            }
+        )
 
     # ---- Layers (from communities) ---------------------------------------
     layers_by_id: dict[str, dict] = {}
@@ -303,9 +333,7 @@ def should_skip_kg_rebuild(
     kg_path: Path,
 ) -> bool:
     return bool(
-        existing_fingerprint
-        and existing_fingerprint == new_fingerprint
-        and kg_path.exists()
+        existing_fingerprint and existing_fingerprint == new_fingerprint and kg_path.exists()
     )
 
 

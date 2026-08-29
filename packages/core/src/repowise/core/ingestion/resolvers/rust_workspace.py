@@ -87,7 +87,7 @@ def get_or_build_cargo_workspace_index(ctx) -> CargoWorkspaceIndex | None:
         return cached  # type: ignore[return-value]
 
     index = _build_cargo_workspace_index(ctx)
-    setattr(ctx, "_cargo_workspace_index", index)
+    ctx._cargo_workspace_index = index
     return index
 
 
@@ -185,18 +185,24 @@ def _build_cargo_workspace_index(ctx) -> CargoWorkspaceIndex | None:
     root_pkg = root_data.get("package") or {}
     if root_pkg.get("name"):
         root_deps = _parse_deps(
-            {**root_data.get("dependencies", {}),
-             **root_data.get("dev-dependencies", {}),
-             **root_data.get("build-dependencies", {})},
+            {
+                **root_data.get("dependencies", {}),
+                **root_data.get("dev-dependencies", {}),
+                **root_data.get("build-dependencies", {}),
+            },
             Path(repo_path),
             repo,
             ws_deps=ws_deps_raw,
         )
         root_bins = _parse_bin_targets(root_data, "", repo)
-        crates.append(CargoCrate(
-            name=str(root_pkg["name"]), src_dir="src",
-            dependencies=root_deps, bin_paths=root_bins,
-        ))
+        crates.append(
+            CargoCrate(
+                name=str(root_pkg["name"]),
+                src_dir="src",
+                dependencies=root_deps,
+                bin_paths=root_bins,
+            )
+        )
 
     # Parse workspace-level shared dependencies
     ws_deps = _parse_deps(ws_deps_raw, Path(repo_path), repo)
@@ -244,21 +250,25 @@ def _build_cargo_workspace_index(ctx) -> CargoWorkspaceIndex | None:
             )
             src_dir = f"{member_rel}/src" if member_rel else "src"
             member_deps = _parse_deps(
-                {**member_data.get("dependencies", {}),
-                 **member_data.get("dev-dependencies", {}),
-                 **member_data.get("build-dependencies", {})},
+                {
+                    **member_data.get("dependencies", {}),
+                    **member_data.get("dev-dependencies", {}),
+                    **member_data.get("build-dependencies", {}),
+                },
                 member_path,
                 repo,
                 ws_deps=ws_deps_raw,
             )
             bin_paths = _parse_bin_targets(member_data, member_rel, repo)
-            crates.append(CargoCrate(
-                name=str(name),
-                src_dir=src_dir,
-                dependencies=member_deps,
-                is_proc_macro=is_proc_macro,
-                bin_paths=bin_paths,
-            ))
+            crates.append(
+                CargoCrate(
+                    name=str(name),
+                    src_dir=src_dir,
+                    dependencies=member_deps,
+                    is_proc_macro=is_proc_macro,
+                    bin_paths=bin_paths,
+                )
+            )
 
     if not crates:
         return None

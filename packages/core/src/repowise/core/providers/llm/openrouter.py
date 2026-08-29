@@ -14,7 +14,8 @@ Popular models:
 from __future__ import annotations
 
 import os
-from typing import TYPE_CHECKING, Any, AsyncIterator
+from collections.abc import AsyncIterator
+from typing import TYPE_CHECKING, Any
 
 import structlog
 from openai import APIStatusError as _OpenAIAPIStatusError
@@ -72,9 +73,7 @@ def _openrouter_supports_reasoning_effort(model: str) -> bool:
     return False
 
 
-def _resolve_openrouter_reasoning_mode(
-    reasoning: ReasoningMode, *, model: str
-) -> ReasoningMode:
+def _resolve_openrouter_reasoning_mode(reasoning: ReasoningMode, *, model: str) -> ReasoningMode:
     """Validate OpenRouter reasoning support before retry handling."""
     supported_modes: tuple[ReasoningMode, ...] = (
         ("off", "minimal") if _openrouter_supports_reasoning_effort(model) else ()
@@ -131,7 +130,7 @@ class OpenRouterProvider(BaseProvider):
         rate_limiter: RateLimiter | None = None,
         http_referer: str | None = None,
         app_title: str = "repowise",
-        cost_tracker: "CostTracker | None" = None,
+        cost_tracker: CostTracker | None = None,
     ) -> None:
         resolved_key = api_key or os.environ.get("OPENROUTER_API_KEY")
         if not resolved_key:
@@ -172,9 +171,7 @@ class OpenRouterProvider(BaseProvider):
         reasoning: ReasoningMode = "auto",
         cache_hints: tuple = (),
     ) -> GeneratedResponse:
-        reasoning_mode = _resolve_openrouter_reasoning_mode(
-            reasoning, model=self._model
-        )
+        reasoning_mode = _resolve_openrouter_reasoning_mode(reasoning, model=self._model)
         if self._rate_limiter:
             await self._rate_limiter.acquire(estimated_tokens=max_tokens)
 
@@ -230,9 +227,7 @@ class OpenRouterProvider(BaseProvider):
         except _OpenAIRateLimitError as exc:
             raise RateLimitError("openrouter", str(exc), status_code=429) from exc
         except _OpenAIAPIStatusError as exc:
-            raise ProviderError(
-                "openrouter", str(exc), status_code=exc.status_code
-            ) from exc
+            raise ProviderError("openrouter", str(exc), status_code=exc.status_code) from exc
 
         usage = response.usage
         result = GeneratedResponse(

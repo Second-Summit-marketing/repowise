@@ -124,8 +124,8 @@ chat with tool use as an opt-in capability.
 class ChatProvider(Protocol):
     def stream_chat(
         self,
-        messages: list[dict],          # OpenAI-format message list
-        tools: list[dict],             # OpenAI-format tool definitions
+        messages: list[dict],  # OpenAI-format message list
+        tools: list[dict],  # OpenAI-format tool definitions
         system_prompt: str,
         max_tokens: int = 8192,
         temperature: float = 0.7,
@@ -162,7 +162,9 @@ Single source of truth for tool schemas and execution. Imports the 10 MCP tool
 functions directly from `repowise.server.mcp_server`.
 
 ```python
-TOOL_REGISTRY: dict[str, ToolDef]  # name -> ToolDef(name, description, parameters, function, artifact_type)
+TOOL_REGISTRY: dict[
+    str, ToolDef
+]  # name -> ToolDef(name, description, parameters, function, artifact_type)
 ```
 
 **Key functions:**

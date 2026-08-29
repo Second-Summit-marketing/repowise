@@ -1,4 +1,4 @@
-﻿"""``annotate_file`` — attach human notes to a wiki page.
+"""``annotate_file`` — attach human notes to a wiki page.
 
 Notes survive LLM-driven re-generation and appear in ``get_context`` responses.
 """
@@ -10,12 +10,12 @@ from typing import Any
 from sqlalchemy import select
 
 from repowise.core.persistence.database import get_session
+from repowise.core.registry import mcp_tool_registry as mcp
 from repowise.server.mcp_server._helpers import (
     _get_repo,
     _resolve_repo_context,
     _unsupported_repo_all,
 )
-from repowise.core.registry import mcp_tool_registry as mcp
 
 
 @mcp.tool()

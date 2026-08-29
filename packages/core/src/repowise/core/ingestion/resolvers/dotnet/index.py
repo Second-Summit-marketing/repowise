@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 import structlog
 
 from .global_usings import collect_project_global_usings
-from .msbuild import MSBuildProject, find_csproj_files, find_directory_build_props, parse_csproj
+from .msbuild import MSBuildProject, find_csproj_files, parse_csproj
 from .namespace_map import build_namespace_map
 from .solution import find_sln_files, parse_sln
 
@@ -58,9 +58,7 @@ class DotNetProjectIndex:
     # and each call previously paid a fresh ``Path.resolve()`` (a stat
     # per component on Windows). Memoising collapses that to one
     # resolve per unique source file across the entire indexing run.
-    _from_proj_cache: dict[Path, tuple[Path, Path | None]] = field(
-        default_factory=dict, repr=False
-    )
+    _from_proj_cache: dict[Path, tuple[Path, Path | None]] = field(default_factory=dict, repr=False)
 
     # ------------------------------------------------------------------
     # Lookups
@@ -263,9 +261,7 @@ def build_index(repo_path: Path) -> DotNetProjectIndex:
     index.file_to_project = _bucket_files_by_project(all_cs_files, project_dirs)
 
     # ---- 4. Namespace + type map from cached texts ----
-    index.namespace_map, index.type_map = build_namespace_map(
-        all_cs_files, texts=cs_texts
-    )
+    index.namespace_map, index.type_map = build_namespace_map(all_cs_files, texts=cs_texts)
 
     # ---- 5. Per-project global+implicit usings from cached texts ----
     # Bucket the cached texts by project once so each project's call to
@@ -280,9 +276,7 @@ def build_index(repo_path: Path) -> DotNetProjectIndex:
     for proj in index.projects.values():
         # Heuristic: presence of any AspNetCore PackageReference flags the
         # web SDK's expanded implicit-using set.
-        sdk_is_web = any(
-            pkg.startswith("Microsoft.AspNetCore") for pkg in proj.package_references
-        )
+        sdk_is_web = any(pkg.startswith("Microsoft.AspNetCore") for pkg in proj.package_references)
         globals_set = collect_project_global_usings(
             proj.project_dir,
             proj.implicit_usings,
@@ -310,7 +304,7 @@ def build_index(repo_path: Path) -> DotNetProjectIndex:
 _INDEX_KEY = "_dotnet_index"
 
 
-def get_or_build_index(ctx: "ResolverContext") -> DotNetProjectIndex | None:
+def get_or_build_index(ctx: ResolverContext) -> DotNetProjectIndex | None:
     """Return the cached DotNetProjectIndex, building it on first access."""
     if not ctx.repo_path:
         return None

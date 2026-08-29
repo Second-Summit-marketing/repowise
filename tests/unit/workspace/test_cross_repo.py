@@ -3,9 +3,7 @@
 from __future__ import annotations
 
 import json
-import math
 import time
-from datetime import datetime, timezone
 from pathlib import Path
 from unittest.mock import patch
 
@@ -24,7 +22,6 @@ from repowise.core.workspace.cross_repo import (
     save_overlay,
 )
 
-
 # ---------------------------------------------------------------------------
 # _parse_git_log
 # ---------------------------------------------------------------------------
@@ -41,9 +38,9 @@ class TestParseGitLog:
             "src/main.py\n"
         )
         with patch("subprocess.run") as mock_run:
-            mock_run.return_value = type("R", (), {
-                "returncode": 0, "stdout": fake_output, "stderr": ""
-            })()
+            mock_run.return_value = type(
+                "R", (), {"returncode": 0, "stdout": fake_output, "stderr": ""}
+            )()
             commits = _parse_git_log(tmp_path)
 
         assert len(commits) == 2
@@ -55,17 +52,15 @@ class TestParseGitLog:
 
     def test_handles_empty_repo(self, tmp_path: Path) -> None:
         with patch("subprocess.run") as mock_run:
-            mock_run.return_value = type("R", (), {
-                "returncode": 0, "stdout": "", "stderr": ""
-            })()
+            mock_run.return_value = type("R", (), {"returncode": 0, "stdout": "", "stderr": ""})()
             commits = _parse_git_log(tmp_path)
         assert commits == []
 
     def test_handles_subprocess_failure(self, tmp_path: Path) -> None:
         with patch("subprocess.run") as mock_run:
-            mock_run.return_value = type("R", (), {
-                "returncode": 128, "stdout": "", "stderr": "fatal: not a git repo"
-            })()
+            mock_run.return_value = type(
+                "R", (), {"returncode": 128, "stdout": "", "stderr": "fatal: not a git repo"}
+            )()
             commits = _parse_git_log(tmp_path)
         assert commits == []
 
@@ -82,8 +77,7 @@ class TestParseGitLog:
 
 def _make_commits(alias: str, entries: list[tuple[str, int, list[str]]]) -> list[_GitCommit]:
     """Helper: build _GitCommit list from (email, ts, files) tuples."""
-    return [_GitCommit(author_email=e, timestamp=ts, files=files)
-            for e, ts, files in entries]
+    return [_GitCommit(author_email=e, timestamp=ts, files=files) for e, ts, files in entries]
 
 
 class TestCrossRepoCoChanges:
@@ -105,14 +99,23 @@ class TestCrossRepoCoChanges:
     def test_same_author_within_window(self) -> None:
         """Two repos, same author, commits <24h apart → edges found."""
         now = int(time.time())
-        results = self._detect_with_mocked_logs({
-            "backend": _make_commits("backend", [
-                ("alice@co.com", now - 3600, ["src/api.py"]),  # 1 hour ago
-            ]),
-            "frontend": _make_commits("frontend", [
-                ("alice@co.com", now - 7200, ["src/client.ts"]),  # 2 hours ago
-            ]),
-        }, min_score=0.0)
+        results = self._detect_with_mocked_logs(
+            {
+                "backend": _make_commits(
+                    "backend",
+                    [
+                        ("alice@co.com", now - 3600, ["src/api.py"]),  # 1 hour ago
+                    ],
+                ),
+                "frontend": _make_commits(
+                    "frontend",
+                    [
+                        ("alice@co.com", now - 7200, ["src/client.ts"]),  # 2 hours ago
+                    ],
+                ),
+            },
+            min_score=0.0,
+        )
         assert len(results) >= 1
         edge = results[0]
         assert {edge.source_repo, edge.target_repo} == {"backend", "frontend"}
@@ -120,43 +123,67 @@ class TestCrossRepoCoChanges:
     def test_different_authors_no_match(self) -> None:
         """Same timestamps but different authors → no edges."""
         now = int(time.time())
-        results = self._detect_with_mocked_logs({
-            "backend": _make_commits("backend", [
-                ("alice@co.com", now - 3600, ["src/api.py"]),
-            ]),
-            "frontend": _make_commits("frontend", [
-                ("bob@co.com", now - 3600, ["src/client.ts"]),
-            ]),
-        }, min_score=0.0)
+        results = self._detect_with_mocked_logs(
+            {
+                "backend": _make_commits(
+                    "backend",
+                    [
+                        ("alice@co.com", now - 3600, ["src/api.py"]),
+                    ],
+                ),
+                "frontend": _make_commits(
+                    "frontend",
+                    [
+                        ("bob@co.com", now - 3600, ["src/client.ts"]),
+                    ],
+                ),
+            },
+            min_score=0.0,
+        )
         assert len(results) == 0
 
     def test_outside_time_window(self) -> None:
         """Same author, commits >24h apart → no edges."""
         now = int(time.time())
-        results = self._detect_with_mocked_logs({
-            "backend": _make_commits("backend", [
-                ("alice@co.com", now, ["src/api.py"]),
-            ]),
-            "frontend": _make_commits("frontend", [
-                ("alice@co.com", now - 100000, ["src/client.ts"]),  # ~28h ago
-            ]),
-        }, min_score=0.0)
+        results = self._detect_with_mocked_logs(
+            {
+                "backend": _make_commits(
+                    "backend",
+                    [
+                        ("alice@co.com", now, ["src/api.py"]),
+                    ],
+                ),
+                "frontend": _make_commits(
+                    "frontend",
+                    [
+                        ("alice@co.com", now - 100000, ["src/client.ts"]),  # ~28h ago
+                    ],
+                ),
+            },
+            min_score=0.0,
+        )
         assert len(results) == 0
 
     def test_temporal_decay(self) -> None:
         """Recent co-changes should have higher strength than old ones."""
         now = int(time.time())
         # Recent pair
-        recent = self._detect_with_mocked_logs({
-            "a": _make_commits("a", [("x@co.com", now - 100, ["f1.py"])]),
-            "b": _make_commits("b", [("x@co.com", now - 200, ["f2.py"])]),
-        }, min_score=0.0)
+        recent = self._detect_with_mocked_logs(
+            {
+                "a": _make_commits("a", [("x@co.com", now - 100, ["f1.py"])]),
+                "b": _make_commits("b", [("x@co.com", now - 200, ["f2.py"])]),
+            },
+            min_score=0.0,
+        )
 
         # Old pair (6 months ago)
-        old = self._detect_with_mocked_logs({
-            "a": _make_commits("a", [("x@co.com", now - 15_000_000, ["f1.py"])]),
-            "b": _make_commits("b", [("x@co.com", now - 15_000_100, ["f2.py"])]),
-        }, min_score=0.0)
+        old = self._detect_with_mocked_logs(
+            {
+                "a": _make_commits("a", [("x@co.com", now - 15_000_000, ["f1.py"])]),
+                "b": _make_commits("b", [("x@co.com", now - 15_000_100, ["f2.py"])]),
+            },
+            min_score=0.0,
+        )
 
         assert recent and old
         assert recent[0].strength > old[0].strength
@@ -165,33 +192,50 @@ class TestCrossRepoCoChanges:
         """Low-strength edges are filtered by min_score."""
         now = int(time.time())
         # Very old commit → low weight
-        results = self._detect_with_mocked_logs({
-            "a": _make_commits("a", [("x@co.com", now - 30_000_000, ["f1.py"])]),
-            "b": _make_commits("b", [("x@co.com", now - 30_000_100, ["f2.py"])]),
-        }, min_score=5.0)
+        results = self._detect_with_mocked_logs(
+            {
+                "a": _make_commits("a", [("x@co.com", now - 30_000_000, ["f1.py"])]),
+                "b": _make_commits("b", [("x@co.com", now - 30_000_100, ["f2.py"])]),
+            },
+            min_score=5.0,
+        )
         assert len(results) == 0
 
     def test_single_repo_returns_empty(self) -> None:
         """Only one repo → no cross-repo edges."""
         now = int(time.time())
-        results = self._detect_with_mocked_logs({
-            "only": _make_commits("only", [
-                ("alice@co.com", now, ["f1.py", "f2.py"]),
-            ]),
-        })
+        results = self._detect_with_mocked_logs(
+            {
+                "only": _make_commits(
+                    "only",
+                    [
+                        ("alice@co.com", now, ["f1.py", "f2.py"]),
+                    ],
+                ),
+            }
+        )
         assert results == []
 
     def test_multiple_files_per_commit(self) -> None:
         """N files in commit A × M files in commit B = N*M file pairs."""
         now = int(time.time())
-        results = self._detect_with_mocked_logs({
-            "a": _make_commits("a", [
-                ("x@co.com", now - 100, ["f1.py", "f2.py"]),
-            ]),
-            "b": _make_commits("b", [
-                ("x@co.com", now - 200, ["g1.py", "g2.py", "g3.py"]),
-            ]),
-        }, min_score=0.0)
+        results = self._detect_with_mocked_logs(
+            {
+                "a": _make_commits(
+                    "a",
+                    [
+                        ("x@co.com", now - 100, ["f1.py", "f2.py"]),
+                    ],
+                ),
+                "b": _make_commits(
+                    "b",
+                    [
+                        ("x@co.com", now - 200, ["g1.py", "g2.py", "g3.py"]),
+                    ],
+                ),
+            },
+            min_score=0.0,
+        )
         # 2 × 3 = 6 unique file pairs
         assert len(results) == 6
 
@@ -288,15 +332,21 @@ class TestOverlayPersistence:
             generated_at="2026-04-12T12:00:00Z",
             co_changes=[
                 CrossRepoCoChange(
-                    source_repo="a", source_file="f1.py",
-                    target_repo="b", target_file="f2.py",
-                    strength=3.5, frequency=4, last_date="2026-04-10",
+                    source_repo="a",
+                    source_file="f1.py",
+                    target_repo="b",
+                    target_file="f2.py",
+                    strength=3.5,
+                    frequency=4,
+                    last_date="2026-04-10",
                 ),
             ],
             package_deps=[
                 CrossRepoPackageDep(
-                    source_repo="b", target_repo="a",
-                    source_manifest="package.json", kind="npm_local_path",
+                    source_repo="b",
+                    target_repo="a",
+                    source_manifest="package.json",
+                    kind="npm_local_path",
                 ),
             ],
             repo_summaries={"a": {"cross_repo_edge_count": 1}},

@@ -21,7 +21,8 @@ Usage:
 from __future__ import annotations
 
 import os
-from typing import Any, AsyncIterator
+from collections.abc import AsyncIterator
+from typing import Any
 
 import structlog
 from openai import APIStatusError as _OpenAIAPIStatusError
@@ -83,7 +84,9 @@ class OllamaProvider(BaseProvider):
         rate_limiter: RateLimiter | None = None,
     ) -> None:
         resolved_base_url = base_url or os.environ.get("OLLAMA_BASE_URL") or _DEFAULT_BASE_URL
-        self._client = AsyncOpenAI(api_key="ollama", base_url=_normalize_base_url(resolved_base_url))
+        self._client = AsyncOpenAI(
+            api_key="ollama", base_url=_normalize_base_url(resolved_base_url)
+        )
         self._model = model
         self._rate_limiter = rate_limiter
 
@@ -155,9 +158,7 @@ class OllamaProvider(BaseProvider):
                 ],
             )
         except _OpenAIAPIStatusError as exc:
-            raise ProviderError(
-                "ollama", str(exc), status_code=exc.status_code
-            ) from exc
+            raise ProviderError("ollama", str(exc), status_code=exc.status_code) from exc
 
         usage = response.usage
         result = GeneratedResponse(
@@ -227,7 +228,11 @@ class OllamaProvider(BaseProvider):
                     for tc_delta in delta.tool_calls:
                         idx = tc_delta.index
                         if idx not in tool_calls_acc:
-                            tool_calls_acc[idx] = {"id": tc_delta.id or "", "name": "", "arguments": ""}
+                            tool_calls_acc[idx] = {
+                                "id": tc_delta.id or "",
+                                "name": "",
+                                "arguments": "",
+                            }
                         acc = tool_calls_acc[idx]
                         if tc_delta.id:
                             acc["id"] = tc_delta.id

@@ -4,17 +4,12 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import pytest
-
 from repowise.core.workspace.scanner import (
-    DiscoveredRepo,
-    ScanResult,
     _generate_aliases,
     _is_git_repo,
     _is_submodule,
     scan_for_repos,
 )
-
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -90,7 +85,11 @@ class TestScanForRepos:
         result = scan_for_repos(tmp_path)
         aliases = {r.alias for r in result.repos}
         assert len(result.repos) == 3
-        assert tmp_path.name in aliases or "." in aliases or tmp_path.resolve() in {r.path for r in result.repos}
+        assert (
+            tmp_path.name in aliases
+            or "." in aliases
+            or tmp_path.resolve() in {r.path for r in result.repos}
+        )
         assert "backend" in aliases
         assert "frontend" in aliases
 

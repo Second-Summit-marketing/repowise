@@ -4,10 +4,10 @@ from __future__ import annotations
 
 from typing import Literal
 
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from fastapi import APIRouter, Depends, HTTPException, Query
 from repowise.core.persistence.models import GitMetadata, GraphNode, WikiSymbol
 from repowise.server.deps import get_db_session, verify_api_key
 from repowise.server.schemas import Paginated, SymbolImportanceComponents, SymbolResponse
@@ -68,8 +68,7 @@ async def _file_signals(
         )
     )
     pagerank_map: dict[str, tuple[float, bool]] = {
-        row.node_id: (float(row.pagerank or 0.0), bool(row.is_entry_point))
-        for row in pagerank_rows
+        row.node_id: (float(row.pagerank or 0.0), bool(row.is_entry_point)) for row in pagerank_rows
     }
 
     churn_rows = await session.execute(
@@ -187,9 +186,7 @@ async def search_symbols(
             base = base.order_by(WikiSymbol.complexity_estimate.desc(), WikiSymbol.name)
         elif sort == "kind":
             base = base.order_by(WikiSymbol.kind, WikiSymbol.name)
-        rows = (
-            await session.execute(base.limit(limit).offset(offset))
-        ).scalars().all()
+        rows = (await session.execute(base.limit(limit).offset(offset))).scalars().all()
         paths = {s.file_path for s in rows}
         pagerank_map, churn_map = await _file_signals(session, repo_id, paths)
         items = []

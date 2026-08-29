@@ -81,9 +81,7 @@ class EdgesMixin:
             if e.target not in self._graph:
                 self._graph.add_node(e.target)
             sub_type = e.edge_type or "dynamic"
-            graph_edge_type = (
-                sub_type if sub_type.startswith("dynamic") else f"dynamic_{sub_type}"
-            )
+            graph_edge_type = sub_type if sub_type.startswith("dynamic") else f"dynamic_{sub_type}"
             self._graph.add_edge(
                 e.source,
                 e.target,
@@ -113,7 +111,9 @@ class EdgesMixin:
             graph=self._graph,
             repo_path=self._repo_path,
             tsconfig_resolver=self._tsconfig_resolver,
-            go_module_path=(go_modules[-1][1] if go_modules else read_go_module_path(self._repo_path)),
+            go_module_path=(
+                go_modules[-1][1] if go_modules else read_go_module_path(self._repo_path)
+            ),
             go_modules=go_modules,
             has_sfc_files=any(p.endswith((".vue", ".svelte", ".astro")) for p in path_set),
             parsed_files=self._parsed_files,

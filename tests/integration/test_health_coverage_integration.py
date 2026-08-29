@@ -59,7 +59,7 @@ LF:4
 LH:4
 end_of_record
 SF:{low_cov_path}
-{chr(10).join(f'DA:{i},0' for i in range(1, 81))}
+{chr(10).join(f"DA:{i},0" for i in range(1, 81))}
 DA:81,1
 DA:82,1
 LF:82

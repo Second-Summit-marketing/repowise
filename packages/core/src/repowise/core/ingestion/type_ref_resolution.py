@@ -69,10 +69,11 @@ _TYPE_USE_CONFIDENCE = 0.8
 # Strategy: C# / .NET
 # ---------------------------------------------------------------------------
 
+
 def _resolve_csharp_type_refs(
     parsed: ParsedFile,
-    ctx: "ResolverContext",
-    graph: "nx.DiGraph",
+    ctx: ResolverContext,
+    graph: nx.DiGraph,
 ) -> int:
     """Resolve C# ``@param.type`` captures via ``DotNetProjectIndex``.
 
@@ -126,23 +127,71 @@ def _resolve_csharp_type_refs(
 # Strategy: Rust
 # ---------------------------------------------------------------------------
 
-_RUST_BUILTIN_TYPES = frozenset({
-    "bool", "char", "str", "u8", "u16", "u32", "u64", "u128", "usize",
-    "i8", "i16", "i32", "i64", "i128", "isize", "f32", "f64",
-    "String", "Vec", "Option", "Result", "Box", "Arc", "Rc",
-    "HashMap", "HashSet", "BTreeMap", "BTreeSet", "Cow",
-    "Pin", "Future", "Send", "Sync", "Sized", "Copy", "Clone",
-    "Debug", "Display", "Default", "Iterator", "IntoIterator",
-    "From", "Into", "TryFrom", "TryInto", "AsRef", "AsMut",
-    "Fn", "FnMut", "FnOnce", "Drop", "Deref", "DerefMut",
-    "Self", "self",
-})
+_RUST_BUILTIN_TYPES = frozenset(
+    {
+        "bool",
+        "char",
+        "str",
+        "u8",
+        "u16",
+        "u32",
+        "u64",
+        "u128",
+        "usize",
+        "i8",
+        "i16",
+        "i32",
+        "i64",
+        "i128",
+        "isize",
+        "f32",
+        "f64",
+        "String",
+        "Vec",
+        "Option",
+        "Result",
+        "Box",
+        "Arc",
+        "Rc",
+        "HashMap",
+        "HashSet",
+        "BTreeMap",
+        "BTreeSet",
+        "Cow",
+        "Pin",
+        "Future",
+        "Send",
+        "Sync",
+        "Sized",
+        "Copy",
+        "Clone",
+        "Debug",
+        "Display",
+        "Default",
+        "Iterator",
+        "IntoIterator",
+        "From",
+        "Into",
+        "TryFrom",
+        "TryInto",
+        "AsRef",
+        "AsMut",
+        "Fn",
+        "FnMut",
+        "FnOnce",
+        "Drop",
+        "Deref",
+        "DerefMut",
+        "Self",
+        "self",
+    }
+)
 
 
 def _resolve_rust_type_refs(
     parsed: ParsedFile,
-    ctx: "ResolverContext",
-    graph: "nx.DiGraph",
+    ctx: ResolverContext,
+    graph: nx.DiGraph,
 ) -> int:
     """Resolve Rust ``@param.type`` captures via stem map + import graph."""
     if not parsed.type_refs:
@@ -167,8 +216,9 @@ def _resolve_rust_type_refs(
         target = _find_rust_type_file(bare, from_path, import_targets, ctx, graph)
         if target is None:
             continue
-        _add_or_merge_type_use_edge(graph, src=from_path, dst=target,
-                                    type_name=bare, origin=ref.origin)
+        _add_or_merge_type_use_edge(
+            graph, src=from_path, dst=target, type_name=bare, origin=ref.origin
+        )
         emitted += 1
     return emitted
 
@@ -177,8 +227,8 @@ def _find_rust_type_file(
     type_name: str,
     from_path: str,
     import_targets: set[str],
-    ctx: "ResolverContext",
-    graph: "nx.DiGraph",
+    ctx: ResolverContext,
+    graph: nx.DiGraph,
 ) -> str | None:
     """Find the file defining *type_name*, preferring imported files."""
     for imp_file in import_targets:
@@ -201,10 +251,11 @@ def _find_rust_type_file(
 # Strategy: Go
 # ---------------------------------------------------------------------------
 
+
 def _resolve_go_type_refs(
     parsed: ParsedFile,
-    ctx: "ResolverContext",
-    graph: "nx.DiGraph",
+    ctx: ResolverContext,
+    graph: nx.DiGraph,
 ) -> int:
     """Resolve Go ``@param.type`` captures via the Go package index.
 
@@ -254,8 +305,9 @@ def _resolve_go_type_refs(
         if (name, target) in seen_targets:
             continue
         seen_targets.add((name, target))
-        _add_or_merge_type_use_edge(graph, src=from_path, dst=target,
-                                    type_name=name, origin=ref.origin)
+        _add_or_merge_type_use_edge(
+            graph, src=from_path, dst=target, type_name=name, origin=ref.origin
+        )
         emitted += 1
     return emitted
 
@@ -263,7 +315,7 @@ def _resolve_go_type_refs(
 def _find_go_type_file(
     type_name: str,
     candidate_files: set[str],
-    graph: "nx.DiGraph",
+    graph: nx.DiGraph,
 ) -> str | None:
     """Return a candidate file that defines a type named *type_name*."""
     for cand in candidate_files:
@@ -280,10 +332,11 @@ def _find_go_type_file(
 # Strategy: C / C++
 # ---------------------------------------------------------------------------
 
+
 def _resolve_c_type_refs(
     parsed: ParsedFile,
-    ctx: "ResolverContext",
-    graph: "nx.DiGraph",
+    ctx: ResolverContext,
+    graph: nx.DiGraph,
 ) -> int:
     """Resolve C / C++ ``@param.type`` captures via ``#include`` + stem map.
 
@@ -320,8 +373,9 @@ def _resolve_c_type_refs(
         if (name, target) in seen_targets:
             continue
         seen_targets.add((name, target))
-        _add_or_merge_type_use_edge(graph, src=from_path, dst=target,
-                                    type_name=name, origin=ref.origin)
+        _add_or_merge_type_use_edge(
+            graph, src=from_path, dst=target, type_name=name, origin=ref.origin
+        )
         emitted += 1
     return emitted
 
@@ -330,8 +384,8 @@ def _find_c_type_file(
     type_name: str,
     from_path: str,
     import_targets: set[str],
-    ctx: "ResolverContext",
-    graph: "nx.DiGraph",
+    ctx: ResolverContext,
+    graph: nx.DiGraph,
 ) -> str | None:
     """Find the file defining *type_name*, preferring ``#include``d headers."""
     for imp_file in import_targets:
@@ -354,10 +408,11 @@ def _find_c_type_file(
 # Strategy: TypeScript / JavaScript
 # ---------------------------------------------------------------------------
 
+
 def _resolve_ts_type_refs(
     parsed: ParsedFile,
-    ctx: "ResolverContext",
-    graph: "nx.DiGraph",
+    ctx: ResolverContext,
+    graph: nx.DiGraph,
 ) -> int:
     """Resolve TS/JS ``@param.type`` captures via import bindings + stem map.
 
@@ -448,8 +503,8 @@ def _resolve_ts_type_refs(
 def _find_ts_type_in_stem_map(
     type_name: str,
     from_path: str,
-    ctx: "ResolverContext",
-    graph: "nx.DiGraph",
+    ctx: ResolverContext,
+    graph: nx.DiGraph,
 ) -> str | None:
     """Locate ``type_name`` via the global stem map.
 
@@ -478,10 +533,11 @@ def _find_ts_type_in_stem_map(
 # Strategy: Java / Kotlin (shared JVM workspace)
 # ---------------------------------------------------------------------------
 
+
 def _resolve_jvm_type_refs(
     parsed: ParsedFile,
-    ctx: "ResolverContext",
-    graph: "nx.DiGraph",
+    ctx: ResolverContext,
+    graph: nx.DiGraph,
 ) -> int:
     """Resolve Java / Kotlin ``@param.type`` captures via ``JvmWorkspaceIndex``.
 
@@ -549,7 +605,7 @@ def _resolve_jvm_type_refs(
 def _find_jvm_type_file(
     type_name: str,
     candidate_files: set[str],
-    graph: "nx.DiGraph",
+    graph: nx.DiGraph,
 ) -> str | None:
     """Return a candidate file that defines a top-level type named *type_name*."""
     for cand in candidate_files:
@@ -586,8 +642,8 @@ _STRATEGIES: dict[str, Strategy] = {
 
 def resolve_type_refs(
     parsed_files: dict[str, ParsedFile],
-    ctx: "ResolverContext",
-    graph: "nx.DiGraph",
+    ctx: ResolverContext,
+    graph: nx.DiGraph,
 ) -> dict[str, int]:
     """Dispatch each parsed file to its language's type-ref strategy.
 
@@ -611,8 +667,9 @@ def resolve_type_refs(
 # Edge writer
 # ---------------------------------------------------------------------------
 
+
 def _add_or_merge_type_use_edge(
-    graph: "nx.DiGraph",
+    graph: nx.DiGraph,
     src: str,
     dst: str,
     type_name: str,

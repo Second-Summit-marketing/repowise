@@ -44,16 +44,13 @@ def _ctx(repo: Path, parsed: dict[str, ParsedFile]) -> ResolverContext:
     for p in path_set:
         stem = Path(p).stem.lower()
         stem_map.setdefault(stem, []).append(p)
-    return ResolverContext(
-        path_set=path_set, stem_map=stem_map, graph=nx.DiGraph(), repo_path=repo
-    )
+    return ResolverContext(path_set=path_set, stem_map=stem_map, graph=nx.DiGraph(), repo_path=repo)
 
 
 class TestExpress:
     def test_app_use_router_links_to_router_file(self, tmp_path: Path) -> None:
         (tmp_path / "users.router.ts").write_text(
-            "import { Router } from 'express';\n"
-            "export const usersRouter = Router();\n"
+            "import { Router } from 'express';\nexport const usersRouter = Router();\n"
         )
         (tmp_path / "app.ts").write_text(
             "import express from 'express';\n"

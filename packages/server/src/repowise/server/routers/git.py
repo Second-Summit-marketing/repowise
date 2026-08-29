@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import json
 
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from fastapi import APIRouter, Depends, HTTPException, Query
 from repowise.core.persistence import crud
 from repowise.core.persistence.models import GitMetadata
 from repowise.server.deps import get_db_session, verify_api_key
@@ -103,10 +103,14 @@ async def get_hotspots(
     )
     total = await session.scalar(select(func.count()).select_from(base.subquery())) or 0
 
-    paged = base.order_by(
-        GitMetadata.temporal_hotspot_score.desc().nulls_last(),
-        GitMetadata.churn_percentile.desc(),
-    ).limit(limit).offset(offset)
+    paged = (
+        base.order_by(
+            GitMetadata.temporal_hotspot_score.desc().nulls_last(),
+            GitMetadata.churn_percentile.desc(),
+        )
+        .limit(limit)
+        .offset(offset)
+    )
     rows = (await session.execute(paged)).scalars().all()
     items = [_hotspot_from_row(r) for r in rows]
     next_offset = offset + limit if offset + limit < total else None
@@ -249,9 +253,7 @@ async def get_git_summary(
     stable_count = sum(1 for m in all_meta if m.is_stable)
     # Normalize to 0–100 to match the rest of the HTTP API contract.
     avg_churn = (
-        sum(m.churn_percentile for m in all_meta) / len(all_meta) * 100.0
-        if all_meta
-        else 0.0
+        sum(m.churn_percentile for m in all_meta) / len(all_meta) * 100.0 if all_meta else 0.0
     )
 
     owners: dict[str, int] = {}

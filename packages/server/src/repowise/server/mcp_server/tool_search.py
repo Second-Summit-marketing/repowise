@@ -1,4 +1,4 @@
-﻿"""MCP Tool 5: search_codebase — semantic search over the wiki."""
+"""MCP Tool 5: search_codebase — semantic search over the wiki."""
 
 from __future__ import annotations
 
@@ -13,14 +13,13 @@ from repowise.core.persistence.models import (
     GitMetadata,
     Page,
 )
-from repowise.server.mcp_server import _state
+from repowise.core.registry import mcp_tool_registry as mcp
 from repowise.server.mcp_server._helpers import (
     _get_repo,
     _resolve_all_contexts,
     _resolve_repo_context,
 )
 from repowise.server.mcp_server._meta import build_meta as _build_meta
-from repowise.core.registry import mcp_tool_registry as mcp
 
 # Minimum relevance score below which results are dropped. Prevents
 # returning semantically unrelated pages when the corpus has no real match.
@@ -49,9 +48,22 @@ def _looks_like_exact_token(query: str) -> bool:
 # ``other`` and is dropped only when the caller asked for a specific kind.
 _TEST_PATH_TOKENS = ("/test/", "/tests/", "/__tests__/", "test_", "_test.", ".spec.", ".test.")
 _CONFIG_PATH_TOKENS = (
-    "pyproject.toml", "package.json", "tsconfig", "setup.py", "setup.cfg",
-    "/.github/", "dockerfile", ".yml", ".yaml", ".toml", ".ini", ".cfg",
-    "lockfile", "package-lock", "uv.lock", "poetry.lock",
+    "pyproject.toml",
+    "package.json",
+    "tsconfig",
+    "setup.py",
+    "setup.cfg",
+    "/.github/",
+    "dockerfile",
+    ".yml",
+    ".yaml",
+    ".toml",
+    ".ini",
+    ".cfg",
+    "lockfile",
+    "package-lock",
+    "uv.lock",
+    "poetry.lock",
 )
 
 
@@ -102,13 +114,15 @@ async def _search_single_repo(
             continue
         if r.score < _MIN_RELEVANCE_SCORE:
             continue
-        output.append({
-            "page_id": r.page_id,
-            "title": r.title,
-            "page_type": r.page_type,
-            "snippet": r.snippet,
-            "relevance_score": r.score,
-        })
+        output.append(
+            {
+                "page_id": r.page_id,
+                "title": r.title,
+                "page_type": r.page_type,
+                "snippet": r.snippet,
+                "relevance_score": r.score,
+            }
+        )
 
     return output[:limit], method
 
@@ -182,7 +196,8 @@ async def search_codebase(
         federated = await _federated_search(query, limit, page_type)
         if kind:
             federated["results"] = [
-                r for r in federated["results"]
+                r
+                for r in federated["results"]
                 if _classify_hit_kind(r.get("target_path", ""), r.get("page_type", "")) == kind
             ]
         if grep_hint:
@@ -284,7 +299,8 @@ async def search_codebase(
 
     if kind:
         output = [
-            item for item in output
+            item
+            for item in output
             if _classify_hit_kind(item.get("target_path", ""), item.get("page_type", "")) == kind
         ]
 

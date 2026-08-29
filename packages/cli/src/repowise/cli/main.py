@@ -70,4 +70,3 @@ register_command(reindex_command)
 register_command(workspace_group)
 
 cli_registry.apply(cli)
-

@@ -8,9 +8,9 @@ from __future__ import annotations
 
 from urllib.parse import unquote
 
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from fastapi import APIRouter, Depends, HTTPException, Query
 from repowise.server.deps import get_db_session, verify_api_key
 from repowise.server.schemas import (
     ModuleHealthDetail,
@@ -38,7 +38,9 @@ router = APIRouter(
 )
 async def list_module_health(
     repo_id: str,
-    sort: str = Query("health_score", description="health_score | hotspot_count | dead_code_lines | file_count"),
+    sort: str = Query(
+        "health_score", description="health_score | hotspot_count | dead_code_lines | file_count"
+    ),
     limit: int = Query(100, ge=1, le=500),
     offset: int = Query(0, ge=0),
     session: AsyncSession = Depends(get_db_session),  # noqa: B008

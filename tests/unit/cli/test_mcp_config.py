@@ -183,17 +183,13 @@ def test_install_claude_code_hooks_migrates_pre_0_6_1_command(
                     "PreToolUse": [
                         {
                             "matcher": "Grep|Glob",
-                            "hooks": [
-                                {"type": "command", "command": "repowise augment"}
-                            ],
+                            "hooks": [{"type": "command", "command": "repowise augment"}],
                         }
                     ],
                     "PostToolUse": [
                         {
                             "matcher": "Bash",
-                            "hooks": [
-                                {"type": "command", "command": "repowise augment"}
-                            ],
+                            "hooks": [{"type": "command", "command": "repowise augment"}],
                         }
                     ],
                 }
@@ -225,17 +221,13 @@ def test_install_claude_code_hooks_migrates_pre_0_6_2_matcher(
                     "PreToolUse": [
                         {
                             "matcher": "Grep|Glob",
-                            "hooks": [
-                                {"type": "command", "command": "repowise-augment"}
-                            ],
+                            "hooks": [{"type": "command", "command": "repowise-augment"}],
                         }
                     ],
                     "PostToolUse": [
                         {
                             "matcher": "Bash",
-                            "hooks": [
-                                {"type": "command", "command": "repowise-augment"}
-                            ],
+                            "hooks": [{"type": "command", "command": "repowise-augment"}],
                         }
                     ],
                 }
@@ -283,17 +275,13 @@ def test_migrate_claude_code_hooks_handles_full_legacy_payload(
                     "PreToolUse": [
                         {
                             "matcher": "Grep|Glob",
-                            "hooks": [
-                                {"type": "command", "command": "repowise augment"}
-                            ],
+                            "hooks": [{"type": "command", "command": "repowise augment"}],
                         }
                     ],
                     "PostToolUse": [
                         {
                             "matcher": "Bash",
-                            "hooks": [
-                                {"type": "command", "command": "repowise augment"}
-                            ],
+                            "hooks": [{"type": "command", "command": "repowise augment"}],
                         }
                     ],
                 }

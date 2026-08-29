@@ -9,7 +9,6 @@ from __future__ import annotations
 
 from repowise.core.ingestion.languages.registry import REGISTRY as _LANG_REGISTRY
 
-
 # Non-code languages that should never be flagged as dead code.
 # Derived from the centralised LanguageRegistry — passthrough config/infra
 # languages plus "unknown".
@@ -66,20 +65,20 @@ _NEVER_FLAG_PATTERNS: tuple[str, ...] = (
     # ---- .NET / C# conventions --------------------------------------
     # Implicit / generated / framework-loaded files that have no
     # static importers by design.
-    "*GlobalUsings.cs",          # global usings — file-implicit, never imported by symbol
-    "*.xaml.cs",                 # XAML code-behind, wired by the source generator
+    "*GlobalUsings.cs",  # global usings — file-implicit, never imported by symbol
+    "*.xaml.cs",  # XAML code-behind, wired by the source generator
     "*.xaml",
     "*.razor",
-    "*.razor.cs",                # Blazor code-behind
-    "*.razor.js",                # Blazor JS interop side-files
+    "*.razor.cs",  # Blazor code-behind
+    "*.razor.js",  # Blazor JS interop side-files
     "*.cshtml",
     "*.cshtml.cs",
-    "*.designer.cs",             # Roslyn designer
+    "*.designer.cs",  # Roslyn designer
     "*Designer.cs",
-    "*.g.cs",                    # Roslyn-generated
+    "*.g.cs",  # Roslyn-generated
     "*.g.i.cs",
     "*.AssemblyInfo.cs",
-    "*MauiProgram.cs",           # MAUI app entry — invoked by host, not imported
+    "*MauiProgram.cs",  # MAUI app entry — invoked by host, not imported
     "*App.xaml.cs",
     "*AppShell.xaml.cs",
     # Aspire / ServiceDefaults host wiring is consumed by AppHost project graph,
@@ -446,11 +445,11 @@ _NEVER_FLAG_PATTERNS: tuple[str, ...] = (
     # Generated-name suffixes that have unambiguous tool ownership.
     "*_Generated.java",
     "*$Generated.java",
-    "*MapperImpl.java",            # MapStruct compile-time impl
+    "*MapperImpl.java",  # MapStruct compile-time impl
     "*Dagger*.java",
     "*AutoValue_*.java",
     "*ServiceGrpc.java",
-    "*OuterClass.java",            # protoc generated outer class
+    "*OuterClass.java",  # protoc generated outer class
     "*$WrapperImpl.java",
 )
 
@@ -512,7 +511,7 @@ _FRAMEWORK_DECORATORS: tuple[str, ...] = (
     "Configuration",
     "ControllerAdvice",
     "RestControllerAdvice",
-    "Mapper",                      # MapStruct + MyBatis
+    "Mapper",  # MapStruct + MyBatis
     "SpringBootApplication",
     "SpringBootConfiguration",
     "EnableAutoConfiguration",
@@ -524,14 +523,14 @@ _FRAMEWORK_DECORATORS: tuple[str, ...] = (
     "Entity",
     "MappedSuperclass",
     "Embeddable",
-    "Converter",                   # JPA AttributeConverter
+    "Converter",  # JPA AttributeConverter
     "QuarkusMain",
     "QuarkusTest",
     "QuarkusIntegrationTest",
     "NativeImageTest",
     "MicronautApplication",
     "MicronautTest",
-    "Path",                        # JAX-RS
+    "Path",  # JAX-RS
     "Provider",
     "WebServlet",
     "WebFilter",
@@ -551,7 +550,7 @@ _FRAMEWORK_DECORATORS: tuple[str, ...] = (
     "EventListener",
     "TransactionalEventListener",
     "Scheduled",
-    "Schedule",                    # Quarkus
+    "Schedule",  # Quarkus
     "JmsListener",
     "KafkaListener",
     "RabbitListener",
@@ -581,11 +580,11 @@ _FRAMEWORK_DECORATORS: tuple[str, ...] = (
     "AfterClass",
     "DataProvider",
     "ArchTest",
-    "Container",                   # Testcontainers
+    "Container",  # Testcontainers
     "DynamicTest",
-    "JsonCreator",                 # Jackson factory method — reflectively invoked
+    "JsonCreator",  # Jackson factory method — reflectively invoked
     "JsonProperty",
-    "Mojo",                        # Maven plugin entry
+    "Mojo",  # Maven plugin entry
     "Goal",
     "RegisterForReflection",
     # ---- JVM: routing / HTTP-verb annotations -----------------------
@@ -602,7 +601,7 @@ _FRAMEWORK_DECORATORS: tuple[str, ...] = (
     "ExceptionHandler",
     "InitBinder",
     "ModelAttribute",
-    "GET",                         # JAX-RS / Quarkus / Micronaut
+    "GET",  # JAX-RS / Quarkus / Micronaut
     "POST",
     "PUT",
     "DELETE",
@@ -634,7 +633,6 @@ _FRAMEWORK_DECORATOR_SUFFIXES: tuple[str, ...] = (
 )
 
 
-
 # Default dynamic patterns (plugins, handlers, etc.)
 _DEFAULT_DYNAMIC_PATTERNS: tuple[str, ...] = (
     "*Plugin",
@@ -659,38 +657,39 @@ _DEFAULT_DYNAMIC_PATTERNS: tuple[str, ...] = (
 # on the first segment and treats everything as a candidate package; without
 # this guard, dotfile dirs like `.github` get reported as "zombie packages
 # with no importers" on every repo.
-_NEVER_PACKAGE_DIRS: frozenset[str] = frozenset({
-    ".github",
-    ".gitlab",
-    ".vscode",
-    ".idea",
-    ".aspire",
-    ".config",
-    ".devcenter",
-    ".devcontainer",
-    ".husky",
-    ".changeset",
-    ".azure",
-    ".azuredevops",
-    ".circleci",
-    ".buildkite",
-    ".cargo",
-    ".husky",
-    ".yarn",
-    "docs",
-    "doc",
-    "documentation",
-    "examples",
-    "scripts",
-    "assets",
-    "static",
-    "public",
-    "tests",
-    "test",
-    "benches",
-    "bench",
-    "fuzz",
-})
+_NEVER_PACKAGE_DIRS: frozenset[str] = frozenset(
+    {
+        ".github",
+        ".gitlab",
+        ".vscode",
+        ".idea",
+        ".aspire",
+        ".config",
+        ".devcenter",
+        ".devcontainer",
+        ".husky",
+        ".changeset",
+        ".azure",
+        ".azuredevops",
+        ".circleci",
+        ".buildkite",
+        ".cargo",
+        ".yarn",
+        "docs",
+        "doc",
+        "documentation",
+        "examples",
+        "scripts",
+        "assets",
+        "static",
+        "public",
+        "tests",
+        "test",
+        "benches",
+        "bench",
+        "fuzz",
+    }
+)
 
 
 # Path segments that indicate test fixture / sample data directories.
@@ -712,17 +711,19 @@ _FIXTURE_PATH_SEGMENTS: tuple[str, ...] = (
 # ``namespace JSX`` block is an integration point with the JSX
 # transformer, not dead code. The set is intentionally small and
 # targeted; anything broader risks masking genuinely-unused exports.
-_TS_JSX_NAMESPACE_TYPES: frozenset[str] = frozenset({
-    "IntrinsicElements",
-    "IntrinsicAttributes",
-    "IntrinsicClassAttributes",
-    "Element",
-    "ElementType",
-    "ElementClass",
-    "ElementAttributesProperty",
-    "ElementChildrenAttribute",
-    "LibraryManagedAttributes",
-})
+_TS_JSX_NAMESPACE_TYPES: frozenset[str] = frozenset(
+    {
+        "IntrinsicElements",
+        "IntrinsicAttributes",
+        "IntrinsicClassAttributes",
+        "Element",
+        "ElementType",
+        "ElementClass",
+        "ElementAttributesProperty",
+        "ElementChildrenAttribute",
+        "LibraryManagedAttributes",
+    }
+)
 
 
 def _is_fixture_path(path: str) -> bool:

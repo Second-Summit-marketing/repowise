@@ -157,9 +157,7 @@ _TS_PROVIDER_RE = re.compile(r"@GrpcMethod\s*\(\s*'(\w+)'\s*,\s*'(\w+)'\s*\)")
 # matches the .proto service name (e.g. `Greeter.GreeterBase`,
 # `AuthService.AuthServiceBase`). We capture the prefix as the service id.
 _CSHARP_GRPC_MAP_RE = re.compile(r"\.\s*MapGrpcService\s*<\s*(\w+)\s*>")
-_CSHARP_GRPC_BASE_RE = re.compile(
-    r"class\s+\w+\s*:\s*(?:[\w.]+\.)?(\w+?)\s*\.\s*\1Base\b"
-)
+_CSHARP_GRPC_BASE_RE = re.compile(r"class\s+\w+\s*:\s*(?:[\w.]+\.)?(\w+?)\s*\.\s*\1Base\b")
 # C# consumers: new AuthServiceClient(channel) / new GreeterClient(channel).
 # The generated stub class always ends in "Client" and follows a `new` keyword.
 _CSHARP_GRPC_CLIENT_RE = re.compile(r"\bnew\s+(\w+)Client\s*\(")

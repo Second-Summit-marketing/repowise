@@ -12,10 +12,11 @@ import logging
 import os
 import subprocess
 import time
-from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from collections.abc import Callable
+from dataclasses import dataclass
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 from .config import WorkspaceConfig
 
@@ -61,11 +62,13 @@ def _acquire_lock(repo_path: Path, target_commit: str | None) -> None:
     try:
         (repo_path / ".repowise").mkdir(parents=True, exist_ok=True)
         _lock_path(repo_path).write_text(
-            _json.dumps({
-                "pid": os.getpid(),
-                "target_commit": target_commit,
-                "started_at": time.time(),
-            }),
+            _json.dumps(
+                {
+                    "pid": os.getpid(),
+                    "target_commit": target_commit,
+                    "started_at": time.time(),
+                }
+            ),
             encoding="utf-8",
         )
     except OSError:
@@ -77,6 +80,7 @@ def _release_lock(repo_path: Path) -> None:
         _lock_path(repo_path).unlink(missing_ok=True)
     except OSError:
         pass
+
 
 # ---------------------------------------------------------------------------
 # Data models
@@ -225,7 +229,6 @@ async def update_single_repo_index(
     This refreshes graph, git stats, dead code, and decisions — everything
     except wiki pages. Used by workspace update when no LLM provider is set.
     """
-    from ..pipeline import run_pipeline
     from ..persistence import (
         create_engine,
         create_session_factory,
@@ -234,6 +237,7 @@ async def update_single_repo_index(
         upsert_repository,
     )
     from ..persistence.database import resolve_db_url
+    from ..pipeline import run_pipeline
     from ..pipeline.persist import persist_pipeline_result
 
     alias = repo_path.name
@@ -332,13 +336,18 @@ async def update_workspace(
     for entry in entries:
         abs_path = (workspace_root / entry.path).resolve()
         if not abs_path.is_dir():
-            results.append(RepoUpdateResult(
-                alias=entry.alias, updated=False, skipped_reason="missing_directory",
-            ))
+            results.append(
+                RepoUpdateResult(
+                    alias=entry.alias,
+                    updated=False,
+                    skipped_reason="missing_directory",
+                )
+            )
             continue
 
         # Check staleness against stored commit in state.json
         import json
+
         state_path = abs_path / ".repowise" / "state.json"
         stored_commit = None
         if state_path.is_file():
@@ -349,13 +358,18 @@ async def update_workspace(
                 pass
 
         is_stale, current_head, commits_behind = check_repo_staleness(
-            abs_path, stored_commit,
+            abs_path,
+            stored_commit,
         )
 
         if not is_stale:
-            results.append(RepoUpdateResult(
-                alias=entry.alias, updated=False, skipped_reason="up_to_date",
-            ))
+            results.append(
+                RepoUpdateResult(
+                    alias=entry.alias,
+                    updated=False,
+                    skipped_reason="up_to_date",
+                )
+            )
             continue
 
         # First-time indexing path: previously this short-circuited with
@@ -394,13 +408,14 @@ async def update_workspace(
                 _log.info(
                     "workspace_update: skipping %s — update already in flight "
                     "(pid=%s target=%s elapsed=%ds)",
-                    alias, existing.get("pid"), target_short, elapsed,
+                    alias,
+                    existing.get("pid"),
+                    target_short,
+                    elapsed,
                 )
                 # Record pending so the running update can roll forward.
                 try:
-                    (path / ".repowise" / ".update.pending").write_text(
-                        new_head, encoding="utf-8"
-                    )
+                    (path / ".repowise" / ".update.pending").write_text(new_head, encoding="utf-8")
                 except OSError:
                     pass
                 return RepoUpdateResult(
@@ -424,6 +439,7 @@ async def update_workspace(
             # Update state.json with new commit
             if result.updated and new_head:
                 import json as _json
+
                 state_path = path / ".repowise" / "state.json"
                 state: dict[str, Any] = {}
                 if state_path.is_file():
@@ -443,14 +459,15 @@ async def update_workspace(
                     )
                 state_path.parent.mkdir(parents=True, exist_ok=True)
                 state_path.write_text(
-                    _json.dumps(state, indent=2), encoding="utf-8",
+                    _json.dumps(state, indent=2),
+                    encoding="utf-8",
                 )
 
             # Update workspace config entry
             if result.updated:
                 entry = ws_config.get_repo(alias)
                 if entry is not None:
-                    entry.indexed_at = datetime.now(timezone.utc).isoformat()
+                    entry.indexed_at = datetime.now(UTC).isoformat()
                     entry.last_commit_at_index = new_head
 
             if on_repo_done:
@@ -469,9 +486,13 @@ async def update_workspace(
     changed_aliases: list[str] = []
     for r in update_results:
         if isinstance(r, Exception):
-            results.append(RepoUpdateResult(
-                alias="unknown", updated=False, error=str(r),
-            ))
+            results.append(
+                RepoUpdateResult(
+                    alias="unknown",
+                    updated=False,
+                    error=str(r),
+                )
+            )
         else:
             results.append(r)
             if r.updated:

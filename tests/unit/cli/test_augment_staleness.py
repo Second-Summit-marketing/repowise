@@ -23,8 +23,18 @@ def repo(tmp_path):
     """A minimal git repo with a `.repowise/state.json`."""
     subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
     subprocess.run(
-        ["git", "-c", "user.email=t@t", "-c", "user.name=t",
-         "commit", "--allow-empty", "-m", "init", "-q"],
+        [
+            "git",
+            "-c",
+            "user.email=t@t",
+            "-c",
+            "user.name=t",
+            "commit",
+            "--allow-empty",
+            "-m",
+            "init",
+            "-q",
+        ],
         cwd=tmp_path,
         check=True,
     )
@@ -39,16 +49,24 @@ def repo(tmp_path):
 
 
 def _state(repo_path: Path, **fields) -> None:
-    (repo_path / ".repowise" / "state.json").write_text(
-        json.dumps(fields), encoding="utf-8"
-    )
+    (repo_path / ".repowise" / "state.json").write_text(json.dumps(fields), encoding="utf-8")
 
 
 def _commit(repo_path: Path) -> str:
     """Make an empty commit and return the new HEAD."""
     subprocess.run(
-        ["git", "-c", "user.email=t@t", "-c", "user.name=t",
-         "commit", "--allow-empty", "-m", "next", "-q"],
+        [
+            "git",
+            "-c",
+            "user.email=t@t",
+            "-c",
+            "user.name=t",
+            "commit",
+            "--allow-empty",
+            "-m",
+            "next",
+            "-q",
+        ],
         cwd=repo_path,
         check=True,
     )
@@ -105,11 +123,13 @@ class TestUpdateLockSuppression:
         import time
 
         (repo_path / ".repowise" / ".update.lock").write_text(
-            json.dumps({
-                "pid": 999999,
-                "target_commit": new_head,
-                "started_at": time.time(),
-            }),
+            json.dumps(
+                {
+                    "pid": 999999,
+                    "target_commit": new_head,
+                    "started_at": time.time(),
+                }
+            ),
             encoding="utf-8",
         )
 
@@ -144,11 +164,13 @@ class TestUpdateLockSuppression:
         import time
 
         (repo_path / ".repowise" / ".update.lock").write_text(
-            json.dumps({
-                "pid": 1,
-                "target_commit": head,  # old HEAD, not the current one
-                "started_at": time.time(),
-            }),
+            json.dumps(
+                {
+                    "pid": 1,
+                    "target_commit": head,  # old HEAD, not the current one
+                    "started_at": time.time(),
+                }
+            ),
             encoding="utf-8",
         )
 

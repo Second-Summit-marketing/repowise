@@ -29,7 +29,11 @@ _MIN_TEST_MIRROR_RATIO = 0.5
 # Recognised test-tree roots — anything else with "test" in the name still
 # counts but is treated as a weaker mirror signal.
 _TEST_ROOTS: tuple[str, ...] = (
-    "tests/", "test/", "__tests__/", "spec/", "specs/",
+    "tests/",
+    "test/",
+    "__tests__/",
+    "spec/",
+    "specs/",
 )
 
 
@@ -119,7 +123,9 @@ def _find_test_mirror(signals: OnboardingSignals) -> TestMirror | None:
 
     best: TestMirror | None = None
     for root in _TEST_ROOTS:
-        test_files = [pf.file_info.path for pf in signals.parsed_files if pf.file_info.path.startswith(root)]
+        test_files = [
+            pf.file_info.path for pf in signals.parsed_files if pf.file_info.path.startswith(root)
+        ]
         if len(test_files) < _MIN_SUFFIX_GROUP:
             continue
         # Strip leading "test_" / "_test" / "spec_" from the basename and
@@ -179,9 +185,7 @@ def _build(signals: OnboardingSignals) -> DevelopmentGuideContext | None:
     parallel_dirs = _find_parallel_dirs(signals)
 
     signal_count = (
-        (1 if suffix_patterns else 0)
-        + (1 if test_mirror else 0)
-        + (1 if parallel_dirs else 0)
+        (1 if suffix_patterns else 0) + (1 if test_mirror else 0) + (1 if parallel_dirs else 0)
     )
     if signal_count < _GATE_MIN_SIGNALS:
         return None

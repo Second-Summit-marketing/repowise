@@ -70,9 +70,7 @@ def test_symbol_id_variants_preserves_file_path() -> None:
 
 
 @pytest.mark.asyncio
-async def test_resolve_symbol_dot_and_colon_forms_equivalent(
-    client, app, session_factory
-) -> None:
+async def test_resolve_symbol_dot_and_colon_forms_equivalent(client, app, session_factory) -> None:
     repo = await create_test_repo(client)
     await _add(session_factory, repo["id"])  # stored with "::" form
 
@@ -95,9 +93,7 @@ async def test_resolve_symbol_dot_and_colon_forms_equivalent(
 
 
 @pytest.mark.asyncio
-async def test_resolve_symbol_duplicate_rows_picks_canonical(
-    client, app, session_factory
-) -> None:
+async def test_resolve_symbol_duplicate_rows_picks_canonical(client, app, session_factory) -> None:
     """When the (file_path, qualified_name) lookup returns several rows,
     we must return one canonical row instead of raising MultipleResultsFound.
     """
@@ -137,9 +133,7 @@ async def test_resolve_symbol_duplicate_rows_picks_canonical(
 
 
 @pytest.mark.asyncio
-async def test_resolve_symbol_nonexistent_returns_none(
-    client, app, session_factory
-) -> None:
+async def test_resolve_symbol_nonexistent_returns_none(client, app, session_factory) -> None:
     repo = await create_test_repo(client)
     await _add(session_factory, repo["id"])
 

@@ -49,15 +49,13 @@ def register(spec: SubkindSpec) -> None:
     if spec.slot in PROMOTED_SLOTS.values():
         # Defensive: promoted slots are not generated through this path.
         raise ValueError(
-            f"Slot '{spec.slot}' is promoted and must not be registered "
-            "as a generated subkind."
+            f"Slot '{spec.slot}' is promoted and must not be registered as a generated subkind."
         )
     if spec.slot in _REGISTRY:
         raise ValueError(f"Duplicate onboarding subkind: {spec.slot}")
     if spec.slot not in ONBOARDING_ORDER:
         raise ValueError(
-            f"Unknown onboarding slot '{spec.slot}'. "
-            f"Add it to ONBOARDING_ORDER in slots.py first."
+            f"Unknown onboarding slot '{spec.slot}'. Add it to ONBOARDING_ORDER in slots.py first."
         )
     _REGISTRY[spec.slot] = spec
 
@@ -75,7 +73,5 @@ def iter_specs() -> list[SubkindSpec]:
     """
     promoted = set(PROMOTED_SLOTS.values())
     return [
-        _REGISTRY[slot]
-        for slot in ONBOARDING_ORDER
-        if slot not in promoted and slot in _REGISTRY
+        _REGISTRY[slot] for slot in ONBOARDING_ORDER if slot not in promoted and slot in _REGISTRY
     ]

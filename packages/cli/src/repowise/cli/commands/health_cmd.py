@@ -581,9 +581,7 @@ def _persist_health(
                     average_health=float(kpis.get("average_health", 10.0)),
                     worst_performer_path=kpis.get("worst_performer_path"),
                     worst_performer_score=kpis.get("worst_performer_score"),
-                    per_file_scores={
-                        m.file_path: round(float(m.score), 2) for m in metrics
-                    },
+                    per_file_scores={m.file_path: round(float(m.score), 2) for m in metrics},
                 )
             except Exception as exc:
                 console.print(f"[yellow]Snapshot write skipped: {exc}[/yellow]")

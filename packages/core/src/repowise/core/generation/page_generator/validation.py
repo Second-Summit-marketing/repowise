@@ -201,11 +201,7 @@ def _validate_symbol_references(
     # (catches Click command names, decorator arguments, dict keys, etc.)
     # The source is in the context, but we only have the parsed file here.
     # Use docstring and symbol names as a cheap approximation.
-    if (
-        hasattr(parsed, "file_info")
-        and hasattr(parsed.file_info, "path")
-        and parsed.docstring
-    ):
+    if hasattr(parsed, "file_info") and hasattr(parsed.file_info, "path") and parsed.docstring:
         known.update(w for w in parsed.docstring.split() if w.isidentifier())
 
     warnings: list[str] = []

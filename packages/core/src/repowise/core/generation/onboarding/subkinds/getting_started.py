@@ -110,9 +110,7 @@ def _extract_setup_sections(readme: bytes) -> list[ReadmeSection]:
             j += 1
         body = "\n".join(body_lines).strip()
         if body:
-            sections.append(
-                ReadmeSection(heading=canonical, body=body[:_MAX_README_SECTION_CHARS])
-            )
+            sections.append(ReadmeSection(heading=canonical, body=body[:_MAX_README_SECTION_CHARS]))
         i = j
     return sections
 

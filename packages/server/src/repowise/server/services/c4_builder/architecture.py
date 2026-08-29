@@ -34,29 +34,52 @@ from .models import (
 
 logger = logging.getLogger(__name__)
 
-_ENTRY_POINT_NAMES = frozenset({
-    "main.py", "app.py", "cli.py", "index.ts", "index.js",
-    "index.tsx", "index.jsx", "server.py", "server.ts",
-    "__main__.py", "manage.py",
-})
+_ENTRY_POINT_NAMES = frozenset(
+    {
+        "main.py",
+        "app.py",
+        "cli.py",
+        "index.ts",
+        "index.js",
+        "index.tsx",
+        "index.jsx",
+        "server.py",
+        "server.ts",
+        "__main__.py",
+        "manage.py",
+    }
+)
 
-_SYMBOL_EDGE_TYPES = frozenset({
-    "contains", "defines", "has_method",
-})
+_SYMBOL_EDGE_TYPES = frozenset(
+    {
+        "contains",
+        "defines",
+        "has_method",
+    }
+)
 
 _EXT_MAP = {
-    ".py": "python", ".pyx": "python",
-    ".ts": "typescript", ".tsx": "typescript",
-    ".js": "javascript", ".jsx": "javascript",
-    ".go": "go", ".rs": "rust",
-    ".java": "java", ".kt": "kotlin",
-    ".cs": "csharp", ".rb": "ruby",
-    ".swift": "swift", ".cpp": "cpp", ".c": "c",
+    ".py": "python",
+    ".pyx": "python",
+    ".ts": "typescript",
+    ".tsx": "typescript",
+    ".js": "javascript",
+    ".jsx": "javascript",
+    ".go": "go",
+    ".rs": "rust",
+    ".java": "java",
+    ".kt": "kotlin",
+    ".cs": "csharp",
+    ".rb": "ruby",
+    ".swift": "swift",
+    ".cpp": "cpp",
+    ".c": "c",
 }
 
 
 async def _external_views(
-    session: AsyncSession, repo_id: str,
+    session: AsyncSession,
+    repo_id: str,
 ) -> list[ExternalSystemView]:
     result = await session.execute(
         select(ExternalSystem).where(ExternalSystem.repository_id == repo_id)
@@ -132,19 +155,22 @@ def _load_knowledge_graph(path: str) -> dict | None:
 
 
 def _layers_from_knowledge_graph(
-    kg: dict, node_ids: set[str],
+    kg: dict,
+    node_ids: set[str],
 ) -> list[dict]:
     layers = []
     for layer in kg.get("layers", []):
         raw_ids = layer.get("nodeIds", [])
         mapped = [nid.removeprefix("file:") for nid in raw_ids]
         matched = [nid for nid in mapped if nid in node_ids]
-        layers.append({
-            "id": layer.get("id", ""),
-            "name": layer.get("name", ""),
-            "description": layer.get("description", ""),
-            "node_ids": matched,
-        })
+        layers.append(
+            {
+                "id": layer.get("id", ""),
+                "name": layer.get("name", ""),
+                "description": layer.get("description", ""),
+                "node_ids": matched,
+            }
+        )
     return layers
 
 
@@ -165,12 +191,14 @@ def _layers_from_communities(
         if cid in meta:
             with contextlib.suppress(json.JSONDecodeError, TypeError):
                 cm = json.loads(meta[cid])
-        layers.append({
-            "id": f"layer:community-{cid}",
-            "name": cm.get("name", f"Community {cid}"),
-            "description": cm.get("description", ""),
-            "node_ids": groups[cid],
-        })
+        layers.append(
+            {
+                "id": f"layer:community-{cid}",
+                "name": cm.get("name", f"Community {cid}"),
+                "description": cm.get("description", ""),
+                "node_ids": groups[cid],
+            }
+        )
     return layers
 
 
@@ -212,12 +240,14 @@ def _layers_from_db(db_layers: list, node_ids: set[str]) -> list[dict]:
         raw_ids = json.loads(row.node_ids_json) if row.node_ids_json else []
         mapped = [nid.removeprefix("file:") for nid in raw_ids]
         matched = [nid for nid in mapped if nid in node_ids]
-        layers.append({
-            "id": row.layer_id,
-            "name": row.name,
-            "description": row.description or "",
-            "node_ids": matched,
-        })
+        layers.append(
+            {
+                "id": row.layer_id,
+                "name": row.name,
+                "description": row.description or "",
+                "node_ids": matched,
+            }
+        )
     return layers
 
 
@@ -238,7 +268,9 @@ def _tour_from_db(db_steps: list) -> list[ArchTourStep]:
 
 
 async def _migrate_kg_file_to_db(
-    session: AsyncSession, repo_id: str, kg: dict,
+    session: AsyncSession,
+    repo_id: str,
+    kg: dict,
 ) -> None:
     layers = kg.get("layers", [])
     if layers:
@@ -254,14 +286,22 @@ async def build_architecture_view(
     include_symbols: bool = False,
 ) -> ArchitectureView:
     from . import load_repo
+
     repo = await load_repo(session, repo_id)
 
     empty = ArchitectureView(
         project_name=repo.name if repo else repo_id,
         project_description="",
-        layers=[], nodes=[], edges=[], tour=[],
-        total_files=0, total_symbols=0, total_edges=0,
-        languages=[], frameworks=[], external_systems=[],
+        layers=[],
+        nodes=[],
+        edges=[],
+        tour=[],
+        total_files=0,
+        total_symbols=0,
+        total_edges=0,
+        languages=[],
+        frameworks=[],
+        external_systems=[],
     )
     if repo is None:
         return empty
@@ -279,9 +319,7 @@ async def build_architecture_view(
     file_nodes = [n for n in all_nodes if n.node_type == "file"]
 
     # -- Load edges --
-    edge_result = await session.execute(
-        select(GraphEdge).where(GraphEdge.repository_id == repo_id)
-    )
+    edge_result = await session.execute(select(GraphEdge).where(GraphEdge.repository_id == repo_id))
     all_edges: list[GraphEdge] = list(edge_result.scalars())
 
     in_degree: dict[str, int] = defaultdict(int)
@@ -297,9 +335,7 @@ async def build_architecture_view(
     git_result = await session.execute(
         select(GitMetadata).where(GitMetadata.repository_id == repo_id)
     )
-    git_by_path: dict[str, GitMetadata] = {
-        gm.file_path: gm for gm in git_result.scalars()
-    }
+    git_by_path: dict[str, GitMetadata] = {gm.file_path: gm for gm in git_result.scalars()}
 
     # -- Enrichment: dead code --
     dead_result = await session.execute(
@@ -387,7 +423,9 @@ async def build_architecture_view(
                 file_path=file_path,
                 line_range=line_range,
                 summary=summary,
-                complexity=_classify_complexity(n.symbol_count, (n.end_line or 0) - (n.start_line or 0)),
+                complexity=_classify_complexity(
+                    n.symbol_count, (n.end_line or 0) - (n.start_line or 0)
+                ),
                 tags=_tags_for(n.node_id, n.node_type, n.language),
                 language=n.language or None,
                 pagerank=n.pagerank,

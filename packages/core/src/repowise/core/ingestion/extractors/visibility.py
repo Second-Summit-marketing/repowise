@@ -128,7 +128,7 @@ _CPP_EXPORT_MARKERS: tuple[str, ...] = (
     "__declspec(dllexport)",
     "__declspec( dllexport )",
     'visibility("default")',
-    "visibility(\"default\")",
+    'visibility("default")',
     # WebAssembly / emscripten / WASI export surfaces. A function compiled
     # to WASM and called across the JS<->WASM boundary carries one of these
     # markers; without them the export reads as an unused symbol because no
@@ -142,7 +142,7 @@ _CPP_EXPORT_MARKERS: tuple[str, ...] = (
     "WASM_EXPORT",
     "export_name(",
     "__attribute__((used))",
-    "__attribute__((visibility(\"default\")))",
+    '__attribute__((visibility("default")))',
 )
 
 
@@ -158,7 +158,11 @@ def _preceding_access_specifier(def_node: Node) -> str | None:
     while sibling is not None:
         if sibling.type == "access_specifier":
             # The specifier's text is "public" / "private" / "protected".
-            children = [c for c in sibling.children if c.is_named or c.type in ("public", "private", "protected")]
+            children = [
+                c
+                for c in sibling.children
+                if c.is_named or c.type in ("public", "private", "protected")
+            ]
             for c in children:
                 if c.type in ("public", "private", "protected"):
                     return c.type
@@ -213,9 +217,7 @@ def _has_file_scope_static(def_node: Node, src: str) -> bool:
     return False
 
 
-def refine_cpp_visibility(
-    def_node: Node, current_visibility: str, src: str
-) -> tuple[str, bool]:
+def refine_cpp_visibility(def_node: Node, current_visibility: str, src: str) -> tuple[str, bool]:
     """Return ``(visibility, is_exported)`` for a C/C++ symbol.
 
     Inputs:

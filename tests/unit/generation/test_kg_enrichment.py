@@ -3,23 +3,19 @@
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
-
-import pytest
 
 from repowise.core.generation.kg_enrichment import enrich_tour_with_wiki_links
 from repowise.core.generation.onboarding.slots import (
     ONBOARDING_ORDER,
-    SLOT_PREREQUISITES,
     SLOT_ACTIVE_LANDSCAPE,
     SLOT_CODEBASE_MAP,
-    SLOT_DEVELOPMENT_GUIDE,
     SLOT_HOW_IT_WORKS,
     SLOT_KEY_CONCEPTS,
+    SLOT_PREREQUISITES,
     SLOT_PROJECT_OVERVIEW,
 )
-
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -47,10 +43,17 @@ def _write_kg(tmp_path: Path, tour: list[dict], **extra: object) -> Path:
 
 class TestEnrichTourWithWikiLinks:
     def test_adds_wiki_page_ids(self, tmp_path):
-        kg_path = _write_kg(tmp_path, tour=[
-            {"order": 1, "title": "Entry", "nodeIds": ["file:src/main.py", "file:src/utils.py"]},
-            {"order": 2, "title": "Core", "nodeIds": ["file:src/core.py"]},
-        ])
+        kg_path = _write_kg(
+            tmp_path,
+            tour=[
+                {
+                    "order": 1,
+                    "title": "Entry",
+                    "nodeIds": ["file:src/main.py", "file:src/utils.py"],
+                },
+                {"order": 2, "title": "Core", "nodeIds": ["file:src/core.py"]},
+            ],
+        )
         pages = [
             FakePage(page_id="file_page:src/main.py", target_path="src/main.py"),
             FakePage(page_id="file_page:src/core.py", target_path="src/core.py"),
@@ -63,9 +66,12 @@ class TestEnrichTourWithWikiLinks:
         assert kg["tour"][1]["wikiPageIds"] == ["file_page:src/core.py"]
 
     def test_missing_pages_get_empty_list(self, tmp_path):
-        kg_path = _write_kg(tmp_path, tour=[
-            {"order": 1, "title": "Entry", "nodeIds": ["file:src/missing.py"]},
-        ])
+        kg_path = _write_kg(
+            tmp_path,
+            tour=[
+                {"order": 1, "title": "Entry", "nodeIds": ["file:src/missing.py"]},
+            ],
+        )
         count = enrich_tour_with_wiki_links(kg_path, [])
         assert count == 0
 
@@ -73,9 +79,14 @@ class TestEnrichTourWithWikiLinks:
         assert kg["tour"][0]["wikiPageIds"] == []
 
     def test_preserves_existing_kg_data(self, tmp_path):
-        kg_path = _write_kg(tmp_path, tour=[
-            {"order": 1, "title": "Entry", "nodeIds": ["file:a.py"]},
-        ], version="1.0.0", project={"name": "test"})
+        kg_path = _write_kg(
+            tmp_path,
+            tour=[
+                {"order": 1, "title": "Entry", "nodeIds": ["file:a.py"]},
+            ],
+            version="1.0.0",
+            project={"name": "test"},
+        )
         pages = [FakePage(page_id="file_page:a.py", target_path="a.py")]
         enrich_tour_with_wiki_links(kg_path, pages)
 
@@ -85,11 +96,20 @@ class TestEnrichTourWithWikiLinks:
         assert kg["tour"][0]["wikiPageIds"] == ["file_page:a.py"]
 
     def test_multiple_files_in_step(self, tmp_path):
-        kg_path = _write_kg(tmp_path, tour=[
-            {"order": 1, "title": "Step", "nodeIds": [
-                "file:a.py", "file:b.py", "file:c.py",
-            ]},
-        ])
+        kg_path = _write_kg(
+            tmp_path,
+            tour=[
+                {
+                    "order": 1,
+                    "title": "Step",
+                    "nodeIds": [
+                        "file:a.py",
+                        "file:b.py",
+                        "file:c.py",
+                    ],
+                },
+            ],
+        )
         pages = [
             FakePage(page_id="file_page:a.py", target_path="a.py"),
             FakePage(page_id="file_page:c.py", target_path="c.py"),
@@ -101,11 +121,19 @@ class TestEnrichTourWithWikiLinks:
         assert kg["tour"][0]["wikiPageIds"] == ["file_page:a.py", "file_page:c.py"]
 
     def test_non_file_node_ids_skipped(self, tmp_path):
-        kg_path = _write_kg(tmp_path, tour=[
-            {"order": 1, "title": "Step", "nodeIds": [
-                "class:src/models.py:User", "file:src/models.py",
-            ]},
-        ])
+        kg_path = _write_kg(
+            tmp_path,
+            tour=[
+                {
+                    "order": 1,
+                    "title": "Step",
+                    "nodeIds": [
+                        "class:src/models.py:User",
+                        "file:src/models.py",
+                    ],
+                },
+            ],
+        )
         pages = [
             FakePage(page_id="file_page:src/models.py", target_path="src/models.py"),
         ]
@@ -131,9 +159,12 @@ class TestEnrichTourWithWikiLinks:
         assert count == 0
 
     def test_idempotent(self, tmp_path):
-        kg_path = _write_kg(tmp_path, tour=[
-            {"order": 1, "title": "Entry", "nodeIds": ["file:a.py"]},
-        ])
+        kg_path = _write_kg(
+            tmp_path,
+            tour=[
+                {"order": 1, "title": "Entry", "nodeIds": ["file:a.py"]},
+            ],
+        )
         pages = [FakePage(page_id="file_page:a.py", target_path="a.py")]
         enrich_tour_with_wiki_links(kg_path, pages)
         enrich_tour_with_wiki_links(kg_path, pages)

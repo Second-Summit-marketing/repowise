@@ -155,9 +155,7 @@ async def test_generate_forwards_off_reasoning_extra_body():
         provider._client = mock_client.return_value
         await provider.generate("system msg", "user msg", reasoning="off")
 
-    assert captured_kwargs[0]["extra_body"] == {
-        "chat_template_kwargs": {"enable_thinking": False}
-    }
+    assert captured_kwargs[0]["extra_body"] == {"chat_template_kwargs": {"enable_thinking": False}}
 
 
 async def test_generate_rejects_minimal_for_non_reasoning_model():

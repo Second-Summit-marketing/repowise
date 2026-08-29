@@ -95,9 +95,7 @@ _SOURCES: dict[str, str] = {
     ),
     # --- main: the entry that reaches consumer.Build ---
     "cmd/app/main.go": (
-        "package main\n\n"
-        'import "example.com/app/consumer"\n\n'
-        "func main() { consumer.Build() }\n"
+        'package main\n\nimport "example.com/app/consumer"\n\nfunc main() { consumer.Build() }\n'
     ),
 }
 
@@ -131,17 +129,14 @@ class TestGoTypeRefExtraction:
 
     def test_field_param_return_composite_captured(self) -> None:
         refs = self._parse(
-            "package p\n"
-            "type Opt struct { inner *Bar }\n"
-            "func New(o Opt) *Baz { return &Baz{} }\n"
+            "package p\ntype Opt struct { inner *Bar }\nfunc New(o Opt) *Baz { return &Baz{} }\n"
         )
         names = {r.type_name for r in refs}
         assert {"Bar", "Opt", "Baz"} <= names
 
     def test_builtins_filtered(self) -> None:
         refs = self._parse(
-            "package p\n"
-            "func f(s string, n int, b bool, e error) (float64, byte) { return 0, 0 }\n"
+            "package p\nfunc f(s string, n int, b bool, e error) (float64, byte) { return 0, 0 }\n"
         )
         names = {r.type_name for r in refs}
         assert names.isdisjoint({"string", "int", "bool", "error", "float64", "byte"})
@@ -189,9 +184,7 @@ class TestGoTypeUseEdges:
     def test_same_package_cross_file_type_use_edge(self, tmp_path: Path) -> None:
         graph = _build_graph(tmp_path)
         # options.go references Partition (defined in dynacache.go) as a field.
-        edge = graph.get_edge_data(
-            "cache/dynacache/options.go", "cache/dynacache/dynacache.go", {}
-        )
+        edge = graph.get_edge_data("cache/dynacache/options.go", "cache/dynacache/dynacache.go", {})
         assert "Partition" in edge.get("imported_names", [])
 
 

@@ -22,8 +22,7 @@ def _ctx(repo: Path, paths: list[str], has_sfc: bool = False) -> ResolverContext
         stem_map={},
         graph=nx.DiGraph(),
         repo_path=repo,
-        has_sfc_files=has_sfc
-        or any(p.endswith((".vue", ".svelte", ".astro")) for p in path_set),
+        has_sfc_files=has_sfc or any(p.endswith((".vue", ".svelte", ".astro")) for p in path_set),
     )
 
 
@@ -58,9 +57,7 @@ class TestWorkspaceMap:
         assert mapping == {"@org/a": "packages/a"}
 
     def test_workspaces_object_form(self, tmp_path: Path) -> None:
-        (tmp_path / "package.json").write_text(
-            json.dumps({"workspaces": {"packages": ["libs/*"]}})
-        )
+        (tmp_path / "package.json").write_text(json.dumps({"workspaces": {"packages": ["libs/*"]}}))
         pkg = tmp_path / "libs" / "core"
         pkg.mkdir(parents=True)
         (pkg / "package.json").write_text(json.dumps({"name": "@org/core"}))
@@ -124,10 +121,7 @@ class TestWorkspaceExportsField:
             {"exports": {"./lib/format": "./src/lib/format.ts"}},
         )
         ctx = _ctx(tmp_path, ["packages/ui/src/lib/format.ts"])
-        assert (
-            resolve_via_workspaces("@org/ui/lib/format", ctx)
-            == "packages/ui/src/lib/format.ts"
-        )
+        assert resolve_via_workspaces("@org/ui/lib/format", ctx) == "packages/ui/src/lib/format.ts"
 
     def test_exports_wildcard_pattern(self, tmp_path: Path) -> None:
         _setup_workspace(
@@ -162,19 +156,11 @@ class TestWorkspaceExportsField:
             ],
         )
         # Specific wildcard wins for graph/*
-        assert (
-            resolve_via_workspaces("@org/ui/graph/node", ctx)
-            == "packages/ui/src/graph/node.tsx"
-        )
+        assert resolve_via_workspaces("@org/ui/graph/node", ctx) == "packages/ui/src/graph/node.tsx"
         # Generic wildcard catches the rest
-        assert (
-            resolve_via_workspaces("@org/ui/utils", ctx)
-            == "packages/ui/src/utils.ts"
-        )
+        assert resolve_via_workspaces("@org/ui/utils", ctx) == "packages/ui/src/utils.ts"
 
-    def test_exports_conditional_object_picks_import_over_require(
-        self, tmp_path: Path
-    ) -> None:
+    def test_exports_conditional_object_picks_import_over_require(self, tmp_path: Path) -> None:
         _setup_workspace(
             tmp_path,
             "@org/ui",
@@ -191,10 +177,7 @@ class TestWorkspaceExportsField:
             tmp_path,
             ["packages/ui/src/util.ts", "packages/ui/dist/util.cjs"],
         )
-        assert (
-            resolve_via_workspaces("@org/ui/util", ctx)
-            == "packages/ui/src/util.ts"
-        )
+        assert resolve_via_workspaces("@org/ui/util", ctx) == "packages/ui/src/util.ts"
 
     def test_exports_bare_dot_root(self, tmp_path: Path) -> None:
         _setup_workspace(
@@ -203,10 +186,7 @@ class TestWorkspaceExportsField:
             {"exports": {".": "./src/index.ts"}},
         )
         ctx = _ctx(tmp_path, ["packages/ui/src/index.ts"])
-        assert (
-            resolve_via_workspaces("@org/ui", ctx)
-            == "packages/ui/src/index.ts"
-        )
+        assert resolve_via_workspaces("@org/ui", ctx) == "packages/ui/src/index.ts"
 
     def test_exports_string_shorthand(self, tmp_path: Path) -> None:
         # `"exports": "./src/index.ts"` is shorthand for `{".": ...}`.
@@ -216,10 +196,7 @@ class TestWorkspaceExportsField:
             {"exports": "./src/index.ts"},
         )
         ctx = _ctx(tmp_path, ["packages/ui/src/index.ts"])
-        assert (
-            resolve_via_workspaces("@org/ui", ctx)
-            == "packages/ui/src/index.ts"
-        )
+        assert resolve_via_workspaces("@org/ui", ctx) == "packages/ui/src/index.ts"
 
     def test_no_exports_falls_back_to_src_root(self, tmp_path: Path) -> None:
         # Packages without `exports` but with a `src/` layout — the most
@@ -227,20 +204,14 @@ class TestWorkspaceExportsField:
         # resolve.
         _setup_workspace(tmp_path, "@org/ui", {})
         ctx = _ctx(tmp_path, ["packages/ui/src/lib/format.ts"])
-        assert (
-            resolve_via_workspaces("@org/ui/lib/format", ctx)
-            == "packages/ui/src/lib/format.ts"
-        )
+        assert resolve_via_workspaces("@org/ui/lib/format", ctx) == "packages/ui/src/lib/format.ts"
 
     def test_no_exports_falls_back_to_flat_layout(self, tmp_path: Path) -> None:
         # Packages laid out directly at the package root (no src/) keep
         # working — common in small/older monorepos.
         _setup_workspace(tmp_path, "@org/ui", {})
         ctx = _ctx(tmp_path, ["packages/ui/lib/format.ts"])
-        assert (
-            resolve_via_workspaces("@org/ui/lib/format", ctx)
-            == "packages/ui/lib/format.ts"
-        )
+        assert resolve_via_workspaces("@org/ui/lib/format", ctx) == "packages/ui/lib/format.ts"
 
     def test_exports_unmatched_subpath_returns_none(self, tmp_path: Path) -> None:
         # When ``exports`` is declared, an unmatched subpath should NOT
@@ -259,7 +230,4 @@ class TestWorkspaceExportsField:
         # NB: current implementation falls back to legacy probe for
         # robustness — Node-strict behaviour can be added once monorepo
         # behaviour is validated. Assert the lenient (current) result.
-        assert (
-            resolve_via_workspaces("@org/ui/secret", ctx)
-            == "packages/ui/src/secret.ts"
-        )
+        assert resolve_via_workspaces("@org/ui/secret", ctx) == "packages/ui/src/secret.ts"

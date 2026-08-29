@@ -157,9 +157,7 @@ class DeepSeekProvider(BaseProvider):
         except _OpenAIRateLimitError as exc:
             raise RateLimitError("deepseek", str(exc), status_code=429) from exc
         except _OpenAIAPIStatusError as exc:
-            raise ProviderError(
-                "deepseek", str(exc), status_code=exc.status_code
-            ) from exc
+            raise ProviderError("deepseek", str(exc), status_code=exc.status_code) from exc
 
         usage = response.usage
         result = GeneratedResponse(

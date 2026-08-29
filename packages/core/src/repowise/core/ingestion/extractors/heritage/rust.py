@@ -18,11 +18,11 @@ def _extract_rust_heritage(
         if trait_node and type_node:
             trait_name = node_text(trait_node, src).strip().rsplit("::", 1)[-1]
             if "<" in trait_name:
-                trait_name = trait_name[:trait_name.index("<")]
+                trait_name = trait_name[: trait_name.index("<")]
             type_name = node_text(type_node, src).strip()
             # Strip generic parameters: "Sides<T>" → "Sides"
             if "<" in type_name:
-                type_name = type_name[:type_name.index("<")]
+                type_name = type_name[: type_name.index("<")]
             if trait_name and type_name:
                 out.append(
                     HeritageRelation(
@@ -64,8 +64,13 @@ def _extract_rust_heritage(
                                     continue
                                 bound_name = node_text(bound_child, src).strip().rsplit("::", 1)[-1]
                                 if "<" in bound_name:
-                                    bound_name = bound_name[:bound_name.index("<")]
-                                if bound_name and bound_name not in ("Sized", "Send", "Sync", "Unpin"):
+                                    bound_name = bound_name[: bound_name.index("<")]
+                                if bound_name and bound_name not in (
+                                    "Sized",
+                                    "Send",
+                                    "Sync",
+                                    "Unpin",
+                                ):
                                     out.append(
                                         HeritageRelation(
                                             child_name=name,

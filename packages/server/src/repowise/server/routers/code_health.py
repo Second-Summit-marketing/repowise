@@ -345,9 +345,7 @@ async def file_score_breakdown(
         "metric": _metric_to_dict(metric) if metric else None,
         "breakdown": breakdown,
         "findings": [_finding_to_dict(f) for f in findings],
-        "suggestions": {
-            b: _suggestion_for(b) for b in {f.biomarker_type for f in findings}
-        },
+        "suggestions": {b: _suggestion_for(b) for b in {f.biomarker_type for f in findings}},
     }
 
 
@@ -380,9 +378,7 @@ async def health_trend(
             d = round(float(after) - float(before), 2)
             if d == 0:
                 continue
-            file_deltas.append(
-                {"file_path": p, "before": before, "after": after, "delta": d}
-            )
+            file_deltas.append({"file_path": p, "before": before, "after": after, "delta": d})
         file_deltas.sort(key=lambda r: r["delta"])
 
     return {
@@ -426,7 +422,9 @@ async def update_finding_status(
     session: AsyncSession = Depends(get_db_session),  # noqa: B008
 ) -> dict:
     if payload.status not in _ALLOWED_STATUSES:
-        raise HTTPException(status_code=400, detail=f"status must be one of {sorted(_ALLOWED_STATUSES)}")
+        raise HTTPException(
+            status_code=400, detail=f"status must be one of {sorted(_ALLOWED_STATUSES)}"
+        )
     f = await crud.update_health_finding_status(session, finding_id, payload.status)
     if f is None:
         raise HTTPException(status_code=404, detail="Finding not found")
@@ -542,7 +540,9 @@ async def refactoring_targets(
     biomarker: str | None = Query(None, description="Filter to one biomarker type"),
     min_severity: str | None = Query(None),
     max_effort: str | None = Query(None, description="S | M | L | XL"),
-    sort: str = Query("impact_per_effort", pattern="^(impact_per_effort|total_impact|score|finding_count)$"),
+    sort: str = Query(
+        "impact_per_effort", pattern="^(impact_per_effort|total_impact|score|finding_count)$"
+    ),
     session: AsyncSession = Depends(get_db_session),  # noqa: B008
 ) -> dict:
     """Refactoring candidates ranked by impact / effort."""

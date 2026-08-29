@@ -170,9 +170,9 @@ def list_provider_status() -> dict[str, Any]:
         env_provider = os.environ.get("REPOWISE_PROVIDER")
         if env_provider and env_provider in _CATALOG_BY_ID:
             active_id = env_provider
-            active_model = os.environ.get("REPOWISE_MODEL") or _CATALOG_BY_ID[
-                env_provider
-            ]["default_model"]
+            active_model = (
+                os.environ.get("REPOWISE_MODEL") or _CATALOG_BY_ID[env_provider]["default_model"]
+            )
 
     # Auto-detect active if still unset
     if not active_id:

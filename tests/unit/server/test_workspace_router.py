@@ -15,7 +15,6 @@ from httpx import ASGITransport, AsyncClient
 from repowise.server.mcp_server._enrichment import CrossRepoEnricher
 from repowise.server.routers import workspace
 
-
 # ---------------------------------------------------------------------------
 # Fixtures
 # ---------------------------------------------------------------------------
@@ -77,80 +76,86 @@ def _make_ws_config():
 def _make_enricher(tmp_path: Path) -> CrossRepoEnricher:
     """Build a real enricher with sample data."""
     cross_repo_path = tmp_path / "cross_repo_edges.json"
-    _write_json(cross_repo_path, {
-        "version": 1,
-        "co_changes": [
-            {
-                "source_repo": "backend",
-                "source_file": "api/routes.py",
-                "target_repo": "frontend",
-                "target_file": "src/client.ts",
-                "strength": 0.8,
-                "frequency": 5,
-                "last_date": "2026-04-10",
-            },
-        ],
-        "package_deps": [
-            {
-                "source_repo": "frontend",
-                "target_repo": "backend",
-                "source_manifest": "package.json",
-                "kind": "npm",
-            },
-        ],
-    })
+    _write_json(
+        cross_repo_path,
+        {
+            "version": 1,
+            "co_changes": [
+                {
+                    "source_repo": "backend",
+                    "source_file": "api/routes.py",
+                    "target_repo": "frontend",
+                    "target_file": "src/client.ts",
+                    "strength": 0.8,
+                    "frequency": 5,
+                    "last_date": "2026-04-10",
+                },
+            ],
+            "package_deps": [
+                {
+                    "source_repo": "frontend",
+                    "target_repo": "backend",
+                    "source_manifest": "package.json",
+                    "kind": "npm",
+                },
+            ],
+        },
+    )
 
     contracts_path = tmp_path / "contracts.json"
-    _write_json(contracts_path, {
-        "version": 1,
-        "generated_at": "2026-04-12T12:00:00Z",
-        "contracts": [
-            {
-                "repo": "backend",
-                "contract_id": "http::GET::/api/users",
-                "contract_type": "http",
-                "role": "provider",
-                "file_path": "routes.py",
-                "symbol_name": "get_users",
-                "confidence": 0.85,
-                "service": None,
-            },
-            {
-                "repo": "frontend",
-                "contract_id": "http::GET::/api/users",
-                "contract_type": "http",
-                "role": "consumer",
-                "file_path": "client.ts",
-                "symbol_name": "fetchUsers",
-                "confidence": 0.75,
-                "service": None,
-            },
-            {
-                "repo": "backend",
-                "contract_id": "grpc::Auth/Login",
-                "contract_type": "grpc",
-                "role": "provider",
-                "file_path": "auth.py",
-                "symbol_name": "Login",
-                "confidence": 0.85,
-                "service": None,
-            },
-        ],
-        "contract_links": [
-            {
-                "contract_id": "http::GET::/api/users",
-                "contract_type": "http",
-                "match_type": "exact",
-                "confidence": 0.75,
-                "provider_repo": "backend",
-                "provider_file": "routes.py",
-                "provider_symbol": "get_users",
-                "consumer_repo": "frontend",
-                "consumer_file": "client.ts",
-                "consumer_symbol": "fetchUsers",
-            },
-        ],
-    })
+    _write_json(
+        contracts_path,
+        {
+            "version": 1,
+            "generated_at": "2026-04-12T12:00:00Z",
+            "contracts": [
+                {
+                    "repo": "backend",
+                    "contract_id": "http::GET::/api/users",
+                    "contract_type": "http",
+                    "role": "provider",
+                    "file_path": "routes.py",
+                    "symbol_name": "get_users",
+                    "confidence": 0.85,
+                    "service": None,
+                },
+                {
+                    "repo": "frontend",
+                    "contract_id": "http::GET::/api/users",
+                    "contract_type": "http",
+                    "role": "consumer",
+                    "file_path": "client.ts",
+                    "symbol_name": "fetchUsers",
+                    "confidence": 0.75,
+                    "service": None,
+                },
+                {
+                    "repo": "backend",
+                    "contract_id": "grpc::Auth/Login",
+                    "contract_type": "grpc",
+                    "role": "provider",
+                    "file_path": "auth.py",
+                    "symbol_name": "Login",
+                    "confidence": 0.85,
+                    "service": None,
+                },
+            ],
+            "contract_links": [
+                {
+                    "contract_id": "http::GET::/api/users",
+                    "contract_type": "http",
+                    "match_type": "exact",
+                    "confidence": 0.75,
+                    "provider_repo": "backend",
+                    "provider_file": "routes.py",
+                    "provider_symbol": "get_users",
+                    "consumer_repo": "frontend",
+                    "consumer_file": "client.ts",
+                    "consumer_symbol": "fetchUsers",
+                },
+            ],
+        },
+    )
 
     return CrossRepoEnricher(cross_repo_path, contracts_path=contracts_path)
 

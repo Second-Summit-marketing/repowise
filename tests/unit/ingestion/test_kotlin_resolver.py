@@ -35,9 +35,7 @@ def _make_module(repo: Path, name: str, package: str, class_name: str) -> str:
 
 class TestKotlinIndex:
     def test_settings_gradle_subprojects(self, tmp_path: Path) -> None:
-        (tmp_path / "settings.gradle.kts").write_text(
-            'include("app", "core", "feature-foo")\n'
-        )
+        (tmp_path / "settings.gradle.kts").write_text('include("app", "core", "feature-foo")\n')
         (tmp_path / "build.gradle.kts").write_text("// root\n")
         # Create app module
         _make_module(tmp_path, "app", "com.example.app", "MainActivity")

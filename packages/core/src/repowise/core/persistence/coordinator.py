@@ -30,12 +30,15 @@ The NetworkX DiGraph is stored as ``GraphBuilder._graph`` (private attribute).
 This coordinator accesses it directly via ``getattr(builder, "_graph", None)``
 to avoid triggering a full ``build()`` call.
 """
+
 from __future__ import annotations
 
 import asyncio
+from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
-from typing import Any, AsyncIterator
+from typing import Any
+
 import structlog
 
 log = structlog.get_logger(__name__)
@@ -147,6 +150,7 @@ class AtomicStorageCoordinator:
     async def health_check(self) -> dict:
         """Compare counts across stores. Returns drift report."""
         from sqlalchemy import text
+
         report: dict = {"sql_pages": None, "vector_count": None, "graph_nodes": None, "drift": None}
         try:
             res = await self._session.execute(text("SELECT COUNT(*) FROM wiki_pages"))
@@ -184,6 +188,7 @@ class AtomicStorageCoordinator:
 #   delete: delete(page_id: str) -> None  (async)
 #   count:  __len__() (sync, InMemoryVectorStore only; others return -1)
 # ---------------------------------------------------------------------------
+
 
 async def _vector_upsert(store, vid: str, record: dict) -> None:
     """Call embed_and_upsert on the store.

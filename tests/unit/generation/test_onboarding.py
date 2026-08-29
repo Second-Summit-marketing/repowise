@@ -122,7 +122,8 @@ def _signals(
         root_language_distribution={"python": 1.0},
         total_files=len(files),
         total_loc=len(files) * 50,
-        entry_points=entry_points or [f.file_info.path for f in files if f.file_info.is_entry_point],
+        entry_points=entry_points
+        or [f.file_info.path for f in files if f.file_info.is_entry_point],
     )
     return OnboardingSignals(
         repo_name="testrepo",

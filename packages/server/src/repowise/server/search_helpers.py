@@ -65,9 +65,7 @@ async def resolve_workspace_vector_store(app, repo_id: str) -> Any | None:
                 continue
             try:
                 with sqlite3.connect(str(db_path)) as conn:
-                    row = conn.execute(
-                        "SELECT id FROM repositories LIMIT 1"
-                    ).fetchone()
+                    row = conn.execute("SELECT id FROM repositories LIMIT 1").fetchone()
                 if row and row[0] == repo_id:
                     repo_path = candidate
                     break

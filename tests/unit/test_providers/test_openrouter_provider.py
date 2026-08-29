@@ -132,7 +132,9 @@ async def test_generate_token_counts():
 
 
 async def test_generate_sends_correct_messages():
-    provider = OpenRouterProvider(api_key="sk-or-test", model="google/gemini-3.1-flash-lite-preview")
+    provider = OpenRouterProvider(
+        api_key="sk-or-test", model="google/gemini-3.1-flash-lite-preview"
+    )
     mock_response = _make_mock_chat_response()
     captured_kwargs: list[dict] = []
 
@@ -169,9 +171,7 @@ async def test_generate_forwards_minimal_reasoning_extra_body():
         provider._client = mock_client.return_value
         await provider.generate("system msg", "user msg", reasoning="minimal")
 
-    assert captured_kwargs[0]["extra_body"] == {
-        "reasoning": {"effort": "minimal"}
-    }
+    assert captured_kwargs[0]["extra_body"] == {"reasoning": {"effort": "minimal"}}
 
 
 async def test_generate_forwards_off_reasoning_extra_body():

@@ -127,9 +127,7 @@ class PRBlastRadiusAnalyzer:
         """Compute file-level risk: centrality * (1 + temporal_hotspot_score)."""
         return centrality * (1.0 + temporal_hotspot_score)
 
-    async def _transitive_affected(
-        self, changed_files: list[str], max_depth: int
-    ) -> list[dict]:
+    async def _transitive_affected(self, changed_files: list[str], max_depth: int) -> list[dict]:
         """BFS over reverse graph edges (source_node_id -> target_node_id direction).
 
         We want files that *import* the changed files (i.e. are affected when a
@@ -290,7 +288,7 @@ class PRBlastRadiusAnalyzer:
         breadth_bonus = min(len(transitive_affected) / 20.0, 1.0)  # 0-1
 
         # Weighted: 40% avg, 40% max, 20% breadth — scaled to 10
-        raw = (0.4 * avg_direct + 0.4 * max_direct + 0.2 * breadth_bonus)
+        raw = 0.4 * avg_direct + 0.4 * max_direct + 0.2 * breadth_bonus
         # Normalise pagerank-based scores (typically << 1) to 0-10
         score = min(raw * 100.0, 10.0)
         return round(score, 2)

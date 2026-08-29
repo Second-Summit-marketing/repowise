@@ -20,16 +20,15 @@ from __future__ import annotations
 from collections import Counter, defaultdict
 from collections.abc import Iterable
 
-from repowise.core.persistence import ExternalSystem, GraphNode
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from repowise.core.persistence import ExternalSystem, GraphNode
 
 from .models import Container
 
 
-async def detect_containers(
-    session: AsyncSession, repository_id: str
-) -> list[Container]:
+async def detect_containers(session: AsyncSession, repository_id: str) -> list[Container]:
     """Return the list of containers detected for ``repository_id``.
 
     Stable ordering by ``path`` so the C4 diagram doesn't reshuffle between
@@ -73,14 +72,10 @@ def container_id(path: str) -> str:
     return f"pkg:{path}" if path else "pkg:."
 
 
-async def _container_roots_from_manifests(
-    session: AsyncSession, repository_id: str
-) -> set[str]:
+async def _container_roots_from_manifests(session: AsyncSession, repository_id: str) -> set[str]:
     """Return the unique parent directories of every declared manifest."""
     result = await session.execute(
-        select(ExternalSystem.declared_in).where(
-            ExternalSystem.repository_id == repository_id
-        )
+        select(ExternalSystem.declared_in).where(ExternalSystem.repository_id == repository_id)
     )
     roots: set[str] = set()
     for (declared_in,) in result.all():

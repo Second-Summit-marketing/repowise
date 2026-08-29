@@ -6,17 +6,24 @@ import json
 from collections import Counter, defaultdict
 from typing import Any
 
-from sqlalchemy import func as sa_func, select
+from sqlalchemy import func as sa_func
+from sqlalchemy import select
 
-from repowise.core.persistence.crud import (
-    get_health_metrics as _get_health_metrics,
-    get_health_summary as _get_health_summary,
-    get_kg_layers as _get_kg_layers,
-    get_kg_tour_steps as _get_kg_tour_steps,
-)
 from repowise.core.generation.onboarding.slots import (
     ONBOARDING_ORDER,
     PROMOTED_SLOTS,
+)
+from repowise.core.persistence.crud import (
+    get_health_metrics as _get_health_metrics,
+)
+from repowise.core.persistence.crud import (
+    get_health_summary as _get_health_summary,
+)
+from repowise.core.persistence.crud import (
+    get_kg_layers as _get_kg_layers,
+)
+from repowise.core.persistence.crud import (
+    get_kg_tour_steps as _get_kg_tour_steps,
 )
 from repowise.core.persistence.database import get_session
 from repowise.core.persistence.models import (
@@ -26,16 +33,14 @@ from repowise.core.persistence.models import (
     GraphNode,
     Page,
 )
+from repowise.core.registry import mcp_tool_registry as mcp
 from repowise.server.mcp_server import _state
 from repowise.server.mcp_server._helpers import (
     _get_repo,
-    _is_workspace_mode,
     _resolve_all_contexts,
     _resolve_repo_context,
 )
 from repowise.server.mcp_server._meta import build_meta as _build_meta
-from repowise.core.registry import mcp_tool_registry as mcp
-
 
 # ---------------------------------------------------------------------------
 # repo="all" — workspace-level summary

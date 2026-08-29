@@ -21,7 +21,6 @@ from repowise.core.workspace.cross_repo import (
 from repowise.core.workspace.extractors.grpc_extractor import GrpcExtractor
 from repowise.core.workspace.extractors.http_extractor import HttpExtractor
 
-
 # ---------------------------------------------------------------------------
 # HTTP — ASP.NET
 # ---------------------------------------------------------------------------
@@ -50,7 +49,9 @@ class TestAspNetHttpExtraction:
             )
         )
         contracts = HttpExtractor().extract(tmp_path, repo_alias="api")
-        provider_paths = {(c.meta["method"], c.meta["path"]) for c in contracts if c.role == "provider"}
+        provider_paths = {
+            (c.meta["method"], c.meta["path"]) for c in contracts if c.role == "provider"
+        }
         assert ("GET", "/api/users/{param}") in provider_paths
         assert ("POST", "/api/users") in provider_paths
 
@@ -152,8 +153,9 @@ class TestGrpcDotnetExtraction:
 # ---------------------------------------------------------------------------
 
 
-def _csproj(deps: list[str] = (), assembly_name: str | None = None,
-            packages: list[str] = ()) -> str:
+def _csproj(
+    deps: list[str] = (), assembly_name: str | None = None, packages: list[str] = ()
+) -> str:
     refs = "\n".join(f'    <ProjectReference Include="{p}" />' for p in deps)
     pkgs = "\n".join(f'    <PackageReference Include="{p}" Version="1.0.0" />' for p in packages)
     asm = f"<AssemblyName>{assembly_name}</AssemblyName>" if assembly_name else ""
@@ -192,9 +194,7 @@ class TestScanCsproj:
         )
         deps = _scan_csproj(repos["api"], repos, alias="api")
         assert any(
-            d.source_repo == "api"
-            and d.target_repo == "shared"
-            and d.kind == "dotnet_project_ref"
+            d.source_repo == "api" and d.target_repo == "shared" and d.kind == "dotnet_project_ref"
             for d in deps
         )
 
@@ -202,9 +202,7 @@ class TestScanCsproj:
         repos = self._two_repo_workspace(tmp_path)
         # api consumes the published Acme.Common NuGet package whose
         # AssemblyName lives in `shared-libs`.
-        (repos["api"] / "src" / "Api" / "Api.csproj").write_text(
-            _csproj(packages=["Acme.Common"])
-        )
+        (repos["api"] / "src" / "Api" / "Api.csproj").write_text(_csproj(packages=["Acme.Common"]))
         deps = _scan_csproj(repos["api"], repos, alias="api")
         assert any(
             d.source_repo == "api"

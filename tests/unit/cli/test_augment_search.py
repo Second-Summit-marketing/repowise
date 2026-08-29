@@ -23,7 +23,6 @@ from repowise.cli.commands.augment_cmd import (
     _name_variants,
 )
 
-
 # ---------------------------------------------------------------------------
 # Pure helpers
 # ---------------------------------------------------------------------------
@@ -186,9 +185,7 @@ class TestDecisionTree:
     def test_rescue_mode_on_zero_results(self, repowise_cwd) -> None:
         """0 lines + concept query → rescue mode."""
         sentinel = object()
-        with patch.object(
-            augment_cmd, "_search_enrich", return_value=sentinel
-        ) as enrich:
+        with patch.object(augment_cmd, "_search_enrich", return_value=sentinel) as enrich:
             with patch("asyncio.run", side_effect=lambda coro: (coro.close(), sentinel)[1]):
                 _call("Grep", "parse_yaml", "", repowise_cwd)
             (call_args,) = enrich.call_args_list
@@ -203,9 +200,7 @@ class TestDecisionTree:
 
         big = "\n".join(f"src/file{i}.py:1: hit" for i in range(_TRIAGE_THRESHOLD + 5))
         sentinel = object()
-        with patch.object(
-            augment_cmd, "_search_enrich", return_value=sentinel
-        ) as enrich:
+        with patch.object(augment_cmd, "_search_enrich", return_value=sentinel) as enrich:
             with patch("asyncio.run", side_effect=lambda coro: (coro.close(), sentinel)[1]):
                 _call("Grep", "auth", big, repowise_cwd)
             call_args = enrich.call_args_list[0]

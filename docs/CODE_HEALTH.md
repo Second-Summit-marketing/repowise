@@ -147,9 +147,9 @@ suggestion (`"Split this function. It carries high cyclomatic complexity..."`).
 For agentic workflows, the same data is one MCP call away:
 
 ```python
-get_health(include=["refactoring"])           # dashboard + suggestions
-get_health(targets=["src/api/server.py"])     # one file in detail
-get_health(targets=["module:src.api"])        # everything in a module
+get_health(include=["refactoring"])  # dashboard + suggestions
+get_health(targets=["src/api/server.py"])  # one file in detail
+get_health(targets=["module:src.api"])  # everything in a module
 ```
 
 ## Trends

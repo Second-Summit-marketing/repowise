@@ -1,4 +1,4 @@
-﻿"""MCP Tool: get_callers_callees — find who calls a symbol and what it calls.
+"""MCP Tool: get_callers_callees — find who calls a symbol and what it calls.
 
 Provides symbol-level call graph navigation for AI coding assistants.
 Supports call edges, heritage edges (extends/implements), and any other
@@ -12,7 +12,6 @@ Resolution strategy:
 
 from __future__ import annotations
 
-import json
 import time
 from typing import Any
 
@@ -25,20 +24,18 @@ from repowise.core.persistence.crud import (
 )
 from repowise.core.persistence.database import get_session
 from repowise.core.persistence.models import GraphNode
+from repowise.core.registry import mcp_tool_registry as mcp
 from repowise.server.mcp_server._helpers import (
     _get_repo,
     _resolve_repo_context,
     _unsupported_repo_all,
 )
 from repowise.server.mcp_server._meta import build_meta as _build_meta
-from repowise.core.registry import mcp_tool_registry as mcp
 
 _DEFAULT_EDGE_TYPES = ["calls"]
 
 
-async def _resolve_symbol_node(
-    session: Any, repo_id: str, symbol_id: str
-) -> GraphNode | None:
+async def _resolve_symbol_node(session: Any, repo_id: str, symbol_id: str) -> GraphNode | None:
     """Resolve a symbol ID to a GraphNode, with fuzzy fallback."""
     # 1. Exact match
     node = await get_graph_node(session, repo_id, symbol_id)
@@ -179,9 +176,15 @@ async def get_callers_callees(
 
         entry: dict[str, Any] = {
             "symbol_id": other_id,
-            "name": other_node.name if other_node else other_id.split("::")[-1] if "::" in other_id else other_id,
+            "name": other_node.name
+            if other_node
+            else other_id.split("::")[-1]
+            if "::" in other_id
+            else other_id,
             "kind": other_node.kind if other_node else None,
-            "file": other_node.file_path if other_node else (other_id.split("::")[0] if "::" in other_id else other_id),
+            "file": other_node.file_path
+            if other_node
+            else (other_id.split("::")[0] if "::" in other_id else other_id),
             "confidence": e.confidence,
             "edge_type": e.edge_type,
         }
@@ -209,9 +212,8 @@ async def get_callers_callees(
         result["callees"] = callees
         result["callee_count"] = len(callees)
 
-    truncated = (
-        (direction in ("callers", "both") and len(callers) >= limit)
-        or (direction in ("callees", "both") and len(callees) >= limit)
+    truncated = (direction in ("callers", "both") and len(callers) >= limit) or (
+        direction in ("callees", "both") and len(callees) >= limit
     )
     result["truncated"] = truncated
 

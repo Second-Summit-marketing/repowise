@@ -34,6 +34,7 @@ _FILENAME_PARSERS: dict[str, ModuleType] = {
     fname: parser for parser in _PARSERS for fname in parser.filenames
 }
 
+
 # Filename patterns that match by predicate (pypi requirements*.txt, nuget *.csproj)
 def _matches_pattern(filename: str) -> ModuleType | None:
     lower = filename.lower()

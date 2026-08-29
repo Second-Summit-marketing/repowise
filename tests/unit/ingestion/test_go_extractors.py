@@ -32,7 +32,9 @@ def parser() -> ASTParser:
 
 class TestGoSymbols:
     def test_function_and_struct(self, parser: ASTParser) -> None:
-        src = b"package x\n\ntype User struct { Name string }\n\nfunc Hello() string { return \"\" }\n"
+        src = (
+            b'package x\n\ntype User struct { Name string }\n\nfunc Hello() string { return "" }\n'
+        )
         result = parser.parse_file(_file(), src)
         names = {s.name for s in result.symbols}
         assert "User" in names
@@ -49,7 +51,7 @@ class TestGoHeritage:
 
 class TestGoBindings:
     def test_imports(self, parser: ASTParser) -> None:
-        src = b"package x\n\nimport (\n  \"fmt\"\n  \"net/http\"\n)\n"
+        src = b'package x\n\nimport (\n  "fmt"\n  "net/http"\n)\n'
         result = parser.parse_file(_file(), src)
         modules = [imp.module_path for imp in result.imports]
         assert "fmt" in modules
@@ -58,7 +60,7 @@ class TestGoBindings:
 
 class TestGoMethodReceiver:
     def test_method_parent_extracted_from_receiver(self, parser: ASTParser) -> None:
-        src = b"package x\n\ntype User struct{}\n\nfunc (u *User) Greet() string { return \"\" }\n"
+        src = b'package x\n\ntype User struct{}\n\nfunc (u *User) Greet() string { return "" }\n'
         result = parser.parse_file(_file(), src)
         greet = [s for s in result.symbols if s.name == "Greet"]
         assert greet

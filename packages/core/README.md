@@ -122,7 +122,7 @@ for fi in file_infos:
     parsed_files.append(parsed)
     graph_builder.add_file(parsed)
 
-graph_builder.build()          # PageRank, SCCs, centrality
+graph_builder.build()  # PageRank, SCCs, centrality
 graph = graph_builder.graph()  # networkx.DiGraph
 
 # Change detection
@@ -160,12 +160,16 @@ Two SQL backends (SQLite / PostgreSQL) with identical async SQLAlchemy models. P
 
 ```python
 from repowise.core.persistence import (
-    create_engine, init_db, create_session_factory,
-    get_session, upsert_repository, upsert_page_from_generated,
+    create_engine,
+    init_db,
+    create_session_factory,
+    get_session,
+    upsert_repository,
+    upsert_page_from_generated,
 )
 
 engine = create_engine("sqlite:///path/to/wiki.db")
-await init_db(engine)   # creates tables + FTS5 index (idempotent)
+await init_db(engine)  # creates tables + FTS5 index (idempotent)
 sf = create_session_factory(engine)
 
 async with get_session(sf) as session:

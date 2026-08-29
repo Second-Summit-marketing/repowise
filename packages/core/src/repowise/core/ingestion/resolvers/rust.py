@@ -14,7 +14,7 @@ def _get_frozen_path_set(ctx: ResolverContext) -> frozenset[str]:
     if cached is not None:
         return cached
     frozen = frozenset(ctx.path_set)
-    setattr(ctx, "_rust_frozen_path_set", frozen)
+    ctx._rust_frozen_path_set = frozen
     return frozen
 
 
@@ -25,7 +25,7 @@ def _get_frozen_parsed_keys(ctx: ResolverContext) -> frozenset[str]:
         return cached
     parsed_files = ctx.parsed_files or {}
     frozen = frozenset(parsed_files.keys())
-    setattr(ctx, "_rust_frozen_parsed_keys", frozen)
+    ctx._rust_frozen_parsed_keys = frozen
     return frozen
 
 
@@ -128,9 +128,7 @@ def resolve_rust_import(module_path: str, importer_path: str, ctx: ResolverConte
 
 
 @lru_cache(maxsize=4096)
-def _find_rust_crate_root_cached(
-    importer_path: str, parsed_file_keys: frozenset[str]
-) -> str:
+def _find_rust_crate_root_cached(importer_path: str, parsed_file_keys: frozenset[str]) -> str:
     """Cached crate-root lookup (pure function with hashable args)."""
     parts = Path(importer_path).parts
     for i in range(len(parts) - 1, -1, -1):

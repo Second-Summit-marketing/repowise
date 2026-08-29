@@ -8,8 +8,7 @@ intra-community or cross-community based on community assignments.
 from __future__ import annotations
 
 import re
-from collections import deque
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 import networkx as nx
 import structlog
@@ -24,13 +23,16 @@ _MIN_ENTRY_POINT_SCORE = 0.3
 
 # Name patterns for entry point scoring (compiled once)
 _TIER1_NAMES = re.compile(
-    r"^(main|run|start|serve|cli|__main__|app|execute|bootstrap|init)$", re.IGNORECASE,
+    r"^(main|run|start|serve|cli|__main__|app|execute|bootstrap|init)$",
+    re.IGNORECASE,
 )
 _TIER2_NAMES = re.compile(
-    r"^(handle_|on_|dispatch_|process_|route_|do_)", re.IGNORECASE,
+    r"^(handle_|on_|dispatch_|process_|route_|do_)",
+    re.IGNORECASE,
 )
 _TIER3_NAMES = re.compile(
-    r"^(get_|create_|execute_|invoke_|fetch_|submit_|send_|post_)", re.IGNORECASE,
+    r"^(get_|create_|execute_|invoke_|fetch_|submit_|send_|post_)",
+    re.IGNORECASE,
 )
 
 # Files to exclude from entry point scoring — test, demo, fixture, etc.
@@ -89,17 +91,18 @@ class ExecutionFlowReport:
 
 
 def _count_edges_by_type(
-    node_id: str, graph: nx.DiGraph, edge_type: str, direction: str,
+    node_id: str,
+    graph: nx.DiGraph,
+    edge_type: str,
+    direction: str,
 ) -> int:
     """Count edges of a specific type in a given direction."""
     if direction == "out":
         return sum(
-            1 for _, _, d in graph.out_edges(node_id, data=True)
-            if d.get("edge_type") == edge_type
+            1 for _, _, d in graph.out_edges(node_id, data=True) if d.get("edge_type") == edge_type
         )
     return sum(
-        1 for _, _, d in graph.in_edges(node_id, data=True)
-        if d.get("edge_type") == edge_type
+        1 for _, _, d in graph.in_edges(node_id, data=True) if d.get("edge_type") == edge_type
     )
 
 
@@ -174,7 +177,8 @@ def _score_entry_point(
 
 
 def _get_call_successors(
-    node_id: str, graph: nx.DiGraph,
+    node_id: str,
+    graph: nx.DiGraph,
 ) -> list[str]:
     """Get outgoing call targets, sorted by out-degree descending."""
     successors = []
@@ -185,8 +189,7 @@ def _get_call_successors(
     # Sort by out-degree descending to follow primary execution path
     successors.sort(
         key=lambda n: sum(
-            1 for _, _, d in graph.out_edges(n, data=True)
-            if d.get("edge_type") == "calls"
+            1 for _, _, d in graph.out_edges(n, data=True) if d.get("edge_type") == "calls"
         ),
         reverse=True,
     )
@@ -299,7 +302,9 @@ def trace_execution_flows(
 
     if graph.number_of_nodes() == 0:
         return ExecutionFlowReport(
-            total_entry_points_scored=0, total_flows=0, flows=[],
+            total_entry_points_scored=0,
+            total_flows=0,
+            flows=[],
         )
 
     # Score all symbol nodes that are functions/methods
@@ -313,8 +318,7 @@ def trace_execution_flows(
 
         # Must have minimum fan-out to be interesting
         out_calls = sum(
-            1 for _, _, d in graph.out_edges(node_id, data=True)
-            if d.get("edge_type") == "calls"
+            1 for _, _, d in graph.out_edges(node_id, data=True) if d.get("edge_type") == "calls"
         )
         if out_calls < config.min_fan_out:
             continue
@@ -324,7 +328,7 @@ def trace_execution_flows(
             candidates.append((node_id, score))
 
     candidates.sort(key=lambda x: -x[1])
-    top_candidates = candidates[:config.max_flows]
+    top_candidates = candidates[: config.max_flows]
 
     # Trace from each candidate
     flows: list[ExecutionFlow] = []

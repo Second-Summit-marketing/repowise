@@ -6,9 +6,12 @@ Coverage report ingestion + test-file heuristics for the code-health layer.
 
 ```python
 from repowise.core.analysis.health.coverage import (
-    CoverageReport, FileCoverage,
-    parse, detect_format,
-    is_test_file, paired_test_file,
+    CoverageReport,
+    FileCoverage,
+    parse,
+    detect_format,
+    is_test_file,
+    paired_test_file,
 )
 ```
 

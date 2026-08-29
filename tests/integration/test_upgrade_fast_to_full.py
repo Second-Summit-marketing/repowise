@@ -65,9 +65,9 @@ async def test_fast_index_then_full_upgrade(
     result = await run_pipeline(sample_repo_path, mode=OrchestratorMode.FAST)
     assert result.generated_pages is None  # FAST never generates docs
     assert result.git_metadata_list, "expected git metadata for the sample repo"
-    assert all(
-        m.get("co_change_partners_json", "[]") == "[]" for m in result.git_metadata_list
-    ), "ESSENTIAL tier should not compute co-change"
+    assert all(m.get("co_change_partners_json", "[]") == "[]" for m in result.git_metadata_list), (
+        "ESSENTIAL tier should not compute co-change"
+    )
 
     await persist_pipeline_result(result, session, repo_id)
     await session.commit()

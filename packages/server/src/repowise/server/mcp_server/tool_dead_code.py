@@ -1,4 +1,4 @@
-﻿"""MCP Tool 7: get_dead_code — tiered refactor plan for unused code."""
+"""MCP Tool 7: get_dead_code — tiered refactor plan for unused code."""
 
 from __future__ import annotations
 
@@ -12,6 +12,7 @@ from repowise.core.persistence.models import (
     DeadCodeFinding,
     GitMetadata,
 )
+from repowise.core.registry import mcp_tool_registry as mcp
 from repowise.server.mcp_server import _state
 from repowise.server.mcp_server._helpers import (
     _get_repo,
@@ -20,7 +21,6 @@ from repowise.server.mcp_server._helpers import (
     _resolve_repo_context,
 )
 from repowise.server.mcp_server._meta import build_meta as _build_meta
-from repowise.core.registry import mcp_tool_registry as mcp
 
 
 @mcp.tool()

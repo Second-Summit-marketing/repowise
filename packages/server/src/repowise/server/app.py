@@ -82,7 +82,9 @@ def _build_embedder():
 
         model = os.environ.get("REPOWISE_EMBEDDING_MODEL", "google/gemini-embedding-001")
         return OpenRouterEmbedder(model=model)
-    logger.warning("embedder.mock_active — set REPOWISE_EMBEDDER=gemini, openai, or openrouter for real RAG")
+    logger.warning(
+        "embedder.mock_active — set REPOWISE_EMBEDDER=gemini, openai, or openrouter for real RAG"
+    )
     return MockEmbedder()
 
 
@@ -178,12 +180,12 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     app.state.workspace_config = None
     app.state.workspace_root = None
     app.state.cross_repo_enricher = None
-    app.state.workspace_sessions = {}   # repo_id → session_factory
-    app.state.workspace_engines = []    # engines to dispose on shutdown
+    app.state.workspace_sessions = {}  # repo_id → session_factory
+    app.state.workspace_engines = []  # engines to dispose on shutdown
     # Per-repo FTS instances keyed by repo_id, used by the search router
     # to fan out across every workspace repo (single-repo FTS lives on
     # app.state.fts and stays as the primary).
-    app.state.workspace_fts = {}        # repo_id → FullTextSearch
+    app.state.workspace_fts = {}  # repo_id → FullTextSearch
     # repo_id → vector store (LanceDB-backed) for per-repo semantic search.
     # Populated lazily by the search router on first use, then cached.
     app.state.workspace_vector_stores = {}  # repo_id → VectorStore

@@ -4,13 +4,11 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any
 
 import pytest
 
 from repowise.core.generation.context_assembler import LayerPageContext
 from repowise.core.generation.models import GENERATION_LEVELS, PageType
-
 
 # ---------------------------------------------------------------------------
 # Model tests
@@ -79,7 +77,16 @@ class TestLayerPageTemplate:
     def jinja_env(self):
         from jinja2 import Environment, FileSystemLoader
 
-        template_dir = Path(__file__).resolve().parents[3] / "packages" / "core" / "src" / "repowise" / "core" / "generation" / "templates"
+        template_dir = (
+            Path(__file__).resolve().parents[3]
+            / "packages"
+            / "core"
+            / "src"
+            / "repowise"
+            / "core"
+            / "generation"
+            / "templates"
+        )
         return Environment(loader=FileSystemLoader(str(template_dir)))
 
     def test_renders_layer_name(self, jinja_env):
@@ -195,6 +202,7 @@ class TestBuildLevel5Coros:
     def _make_run(self, tmp_path, layers, nodes=None, edges=None, tour=None):
         """Build a minimal mock _GenerationRun with KG context."""
         from unittest.mock import MagicMock
+
         from repowise.core.generation.kg_context import KnowledgeGraphContext
 
         if nodes is None:
@@ -235,8 +243,12 @@ class TestBuildLevel5Coros:
         from repowise.core.generation.page_generator.levels import build_level5_coros
 
         layers = [
-            {"id": "layer:core", "name": "Core", "description": "Core logic",
-             "nodeIds": ["file:a.py", "file:b.py", "file:c.py"]},
+            {
+                "id": "layer:core",
+                "name": "Core",
+                "description": "Core logic",
+                "nodeIds": ["file:a.py", "file:b.py", "file:c.py"],
+            },
         ]
         run = self._make_run(tmp_path, layers)
         coros = build_level5_coros(run)
@@ -247,8 +259,7 @@ class TestBuildLevel5Coros:
         from repowise.core.generation.page_generator.levels import build_level5_coros
 
         layers = [
-            {"id": "layer:tiny", "name": "Tiny",
-             "nodeIds": ["file:a.py", "file:b.py"]},
+            {"id": "layer:tiny", "name": "Tiny", "nodeIds": ["file:a.py", "file:b.py"]},
         ]
         run = self._make_run(tmp_path, layers)
         coros = build_level5_coros(run)
@@ -263,6 +274,7 @@ class TestBuildLevel5Coros:
 
     def test_no_kg_returns_empty(self):
         from unittest.mock import MagicMock
+
         from repowise.core.generation.kg_context import KnowledgeGraphContext
         from repowise.core.generation.page_generator.levels import build_level5_coros
 
@@ -275,8 +287,11 @@ class TestBuildLevel5Coros:
         from repowise.core.generation.page_generator.levels import build_level5_coros
 
         layers = [
-            {"id": "layer:core", "name": "Core",
-             "nodeIds": ["file:a.py", "file:b.py", "file:c.py"]},
+            {
+                "id": "layer:core",
+                "name": "Core",
+                "nodeIds": ["file:a.py", "file:b.py", "file:c.py"],
+            },
         ]
         run = self._make_run(tmp_path, layers)
         run.completed_ids = {"layer_page:layer:Core"}
@@ -287,12 +302,17 @@ class TestBuildLevel5Coros:
         from repowise.core.generation.page_generator.levels import build_level5_coros
 
         layers = [
-            {"id": "layer:core", "name": "Core",
-             "nodeIds": ["file:a.py", "file:b.py", "file:c.py"]},
-            {"id": "layer:api", "name": "API",
-             "nodeIds": ["file:d.py", "file:e.py", "file:f.py", "file:g.py"]},
-            {"id": "layer:tiny", "name": "Tiny",
-             "nodeIds": ["file:h.py"]},
+            {
+                "id": "layer:core",
+                "name": "Core",
+                "nodeIds": ["file:a.py", "file:b.py", "file:c.py"],
+            },
+            {
+                "id": "layer:api",
+                "name": "API",
+                "nodeIds": ["file:d.py", "file:e.py", "file:f.py", "file:g.py"],
+            },
+            {"id": "layer:tiny", "name": "Tiny", "nodeIds": ["file:h.py"]},
         ]
         run = self._make_run(tmp_path, layers)
         coros = build_level5_coros(run)

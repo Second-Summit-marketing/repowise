@@ -7,6 +7,7 @@ Import direction (strictly one-way):
     ingestion.models ← generation.models ← context_assembler ← page_generator
 """
 
+from .api_contract_detector import detect_code_api_contracts
 from .context_assembler import (
     ApiContractContext,
     ArchitectureDiagramContext,
@@ -27,6 +28,12 @@ from .editor_files import (
     KeyModule,
     TechStackItem,
 )
+from .interlinking import (
+    LinkIndex,
+    WikiLink,
+    attach_wiki_links_and_backlinks,
+    resolve_wiki_links,
+)
 from .job_system import Checkpoint, JobStatus, JobSystem
 from .models import (
     GENERATION_LEVELS,
@@ -43,13 +50,6 @@ from .models import (
     compute_source_hash,
     decay_confidence,
 )
-from .api_contract_detector import detect_code_api_contracts
-from .interlinking import (
-    LinkIndex,
-    WikiLink,
-    attach_wiki_links_and_backlinks,
-    resolve_wiki_links,
-)
 from .page_generator import SYSTEM_PROMPTS, PageGenerator
 from .selection import (
     BucketAllocation,
@@ -61,20 +61,11 @@ from .selection import (
 )
 
 __all__ = [
-    "BucketAllocation",
     "GENERATION_LEVELS",
-    "LinkIndex",
-    "ModuleGroup",
     "SYSTEM_PROMPTS",
-    "Selection",
-    "SelectionInputs",
-    "WikiLink",
-    "attach_wiki_links_and_backlinks",
-    "resolve_wiki_links",
-    "select_pages",
-    "summarize_selection",
     "ApiContractContext",
     "ArchitectureDiagramContext",
+    "BucketAllocation",
     "Checkpoint",
     "ClaudeMdGenerator",
     "ConfidenceDecayResult",
@@ -93,17 +84,26 @@ __all__ = [
     "JobStatus",
     "JobSystem",
     "KeyModule",
+    "LinkIndex",
+    "ModuleGroup",
     "ModulePageContext",
     "PageGenerator",
     "PageType",
     "RepoOverviewContext",
     "SccPageContext",
+    "Selection",
+    "SelectionInputs",
     "SymbolSpotlightContext",
     "TechStackItem",
+    "WikiLink",
+    "attach_wiki_links_and_backlinks",
     "compute_confidence_decay_with_git",
     "compute_freshness",
     "compute_page_id",
     "compute_source_hash",
     "decay_confidence",
     "detect_code_api_contracts",
+    "resolve_wiki_links",
+    "select_pages",
+    "summarize_selection",
 ]

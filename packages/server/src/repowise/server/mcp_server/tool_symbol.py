@@ -1,4 +1,4 @@
-﻿"""MCP Tool: get_symbol — byte-precise source retrieval for a single symbol.
+"""MCP Tool: get_symbol — byte-precise source retrieval for a single symbol.
 
 This is the structural counterpart to get_context. Where get_context returns
 file-level narrative (summary, symbol list, importers), get_symbol returns
@@ -31,12 +31,12 @@ from __future__ import annotations
 
 import time
 from pathlib import Path
-from typing import Any
 
 from sqlalchemy import select
 
 from repowise.core.persistence.database import get_session
 from repowise.core.persistence.models import WikiSymbol
+from repowise.core.registry import mcp_tool_registry as mcp
 from repowise.server.mcp_server._helpers import (
     _get_repo,
     _resolve_repo_context,
@@ -44,7 +44,6 @@ from repowise.server.mcp_server._helpers import (
 )
 from repowise.server.mcp_server._meta import build_meta as _build_meta
 from repowise.server.mcp_server._meta import symbol_hint as _symbol_hint
-from repowise.core.registry import mcp_tool_registry as mcp
 
 _log = __import__("logging").getLogger("repowise.mcp.symbol")
 
@@ -133,9 +132,7 @@ def _bare_name(name: str) -> str:
     return tail
 
 
-def _pick_canonical(
-    rows: list[WikiSymbol], queried_file_path: str | None
-) -> WikiSymbol | None:
+def _pick_canonical(rows: list[WikiSymbol], queried_file_path: str | None) -> WikiSymbol | None:
     """Deterministically select one row from a candidate list.
 
     Priority:
@@ -152,7 +149,7 @@ def _pick_canonical(
             rows = matching
     # Deterministic: lowest id wins. (No confidence column today; leaving
     # room to add one without changing the fallback.)
-    rows_sorted = sorted(rows, key=lambda r: (r.id or ""))
+    rows_sorted = sorted(rows, key=lambda r: r.id or "")
     if len(rows) > 1:
         _log.warning(
             "get_symbol: %d duplicate rows for lookup (file=%s); picked id=%s",
@@ -163,9 +160,7 @@ def _pick_canonical(
     return rows_sorted[0]
 
 
-async def _resolve_symbol(
-    session, repo_id: str, symbol_id: str
-) -> WikiSymbol | None:
+async def _resolve_symbol(session, repo_id: str, symbol_id: str) -> WikiSymbol | None:
     """Look up a symbol by id, qualified_name, or bare name. None if absent.
 
     Language-agnostic: the qualified-name portion of the symbol_id is

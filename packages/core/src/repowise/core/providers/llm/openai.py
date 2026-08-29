@@ -14,7 +14,8 @@ from __future__ import annotations
 
 import contextlib
 import os
-from typing import TYPE_CHECKING, Any, AsyncIterator
+from collections.abc import AsyncIterator
+from typing import TYPE_CHECKING, Any
 
 import structlog
 from openai import APIStatusError as _OpenAIAPIStatusError
@@ -81,9 +82,7 @@ def _openai_supported_reasoning_modes(model: str) -> tuple[ReasoningMode, ...]:
     return tuple(modes)
 
 
-def _resolve_openai_reasoning_mode(
-    reasoning: ReasoningMode, *, model: str
-) -> ReasoningMode:
+def _resolve_openai_reasoning_mode(reasoning: ReasoningMode, *, model: str) -> ReasoningMode:
     """Validate OpenAI-compatible reasoning support before retry handling."""
     return ensure_reasoning_supported(
         "openai",
@@ -131,7 +130,7 @@ class OpenAIProvider(BaseProvider):
         model: str = "gpt-5.4-nano",
         base_url: str | None = None,
         rate_limiter: RateLimiter | None = None,
-        cost_tracker: "CostTracker | None" = None,
+        cost_tracker: CostTracker | None = None,
     ) -> None:
         resolved_key = api_key or os.environ.get("OPENAI_API_KEY")
         if not resolved_key:
@@ -166,9 +165,7 @@ class OpenAIProvider(BaseProvider):
         # OpenAI auto-caches stable prompt prefixes >= 1024 tokens; hints are
         # informational only, so we accept and discard them.
         del cache_hints
-        reasoning_mode = _resolve_openai_reasoning_mode(
-            reasoning, model=self._model
-        )
+        reasoning_mode = _resolve_openai_reasoning_mode(reasoning, model=self._model)
         if self._rate_limiter:
             await self._rate_limiter.acquire(estimated_tokens=max_tokens)
 
@@ -226,9 +223,7 @@ class OpenAIProvider(BaseProvider):
         except _OpenAIRateLimitError as exc:
             raise RateLimitError("openai", str(exc), status_code=429) from exc
         except _OpenAIAPIStatusError as exc:
-            raise ProviderError(
-                "openai", str(exc), status_code=exc.status_code
-            ) from exc
+            raise ProviderError("openai", str(exc), status_code=exc.status_code) from exc
 
         usage = response.usage
         cached = 0

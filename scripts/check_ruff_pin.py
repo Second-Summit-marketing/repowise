@@ -52,7 +52,7 @@ def main() -> int:
                 seen += 1
                 if match.group(1) != "==" or match.group(2) != want:
                     problems.append(
-                        f"{rel(pyproject)}:{lineno}: {match.group(0)} should be \"ruff=={want}\""
+                        f'{rel(pyproject)}:{lineno}: {match.group(0)} should be "ruff=={want}"'
                     )
 
     # pre-commit hook revision

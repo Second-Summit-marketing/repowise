@@ -51,9 +51,7 @@ def detect_original_path(repo: Any, file_path: str, commit_limit: int) -> str | 
     return prev_path
 
 
-def get_blame_ownership(
-    repo: Any, file_path: str
-) -> tuple[str | None, str | None, float | None]:
+def get_blame_ownership(repo: Any, file_path: str) -> tuple[str | None, str | None, float | None]:
     """Compute primary owner from git blame (who wrote the most lines)."""
     try:
         blame = repo.blame("HEAD", file_path)

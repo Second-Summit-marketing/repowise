@@ -21,7 +21,6 @@ from repowise.core.workspace.update import (
     update_workspace,
 )
 
-
 # ---------------------------------------------------------------------------
 # sync_workspace_state_from_disk — Phase C1
 # ---------------------------------------------------------------------------
@@ -37,11 +36,13 @@ class TestSyncWorkspaceStateFromDisk:
         _write_state(repo, new_sha)
 
         ws_config = WorkspaceConfig(
-            repos=[RepoEntry(
-                path="backend",
-                alias="backend",
-                last_commit_at_index="stale-sha",
-            )],
+            repos=[
+                RepoEntry(
+                    path="backend",
+                    alias="backend",
+                    last_commit_at_index="stale-sha",
+                )
+            ],
         )
         ws_config.save(tmp_path)
 
@@ -54,9 +55,13 @@ class TestSyncWorkspaceStateFromDisk:
         sha = "a" * 40
         _write_state(repo, sha)
         ws_config = WorkspaceConfig(
-            repos=[RepoEntry(
-                path="backend", alias="backend", last_commit_at_index=sha,
-            )],
+            repos=[
+                RepoEntry(
+                    path="backend",
+                    alias="backend",
+                    last_commit_at_index=sha,
+                )
+            ],
         )
         ws_config.save(tmp_path)
         assert sync_workspace_state_from_disk(tmp_path, ws_config) == []
@@ -70,9 +75,13 @@ class TestSyncWorkspaceStateFromDisk:
     def test_missing_state_json_skipped(self, tmp_path: Path) -> None:
         _make_git_repo(tmp_path, "backend")
         ws_config = WorkspaceConfig(
-            repos=[RepoEntry(
-                path="backend", alias="backend", last_commit_at_index="old",
-            )],
+            repos=[
+                RepoEntry(
+                    path="backend",
+                    alias="backend",
+                    last_commit_at_index="old",
+                )
+            ],
         )
         # No state.json written → entry preserved unchanged
         assert sync_workspace_state_from_disk(tmp_path, ws_config) == []
@@ -107,17 +116,20 @@ def _make_git_repo(tmp_path: Path, name: str) -> Path:
     subprocess.run(["git", "init"], cwd=str(repo), capture_output=True)
     subprocess.run(
         ["git", "config", "user.email", "test@test.com"],
-        cwd=str(repo), capture_output=True,
+        cwd=str(repo),
+        capture_output=True,
     )
     subprocess.run(
         ["git", "config", "user.name", "Test"],
-        cwd=str(repo), capture_output=True,
+        cwd=str(repo),
+        capture_output=True,
     )
     (repo / "README.md").write_text("hello")
     subprocess.run(["git", "add", "."], cwd=str(repo), capture_output=True)
     subprocess.run(
         ["git", "commit", "-m", "initial"],
-        cwd=str(repo), capture_output=True,
+        cwd=str(repo),
+        capture_output=True,
     )
     return repo
 
@@ -129,7 +141,9 @@ def _add_commit(repo: Path, filename: str = "change.txt", msg: str = "update") -
     subprocess.run(["git", "commit", "-m", msg], cwd=str(repo), capture_output=True)
     result = subprocess.run(
         ["git", "rev-parse", "HEAD"],
-        cwd=str(repo), capture_output=True, text=True,
+        cwd=str(repo),
+        capture_output=True,
+        text=True,
     )
     return result.stdout.strip()
 
@@ -247,6 +261,7 @@ class TestUpdateWorkspace:
             return await update_workspace(tmp_path, ws_config)
 
         import asyncio
+
         results = asyncio.run(_run())
         assert len(results) == 1
         assert results[0].updated is False
@@ -266,7 +281,9 @@ class TestUpdateWorkspace:
         ws_config.save(tmp_path)
 
         # Mock update_single_repo_index to avoid running the full pipeline
-        mock_result = RepoUpdateResult(alias="backend", updated=True, file_count=10, symbol_count=50)
+        mock_result = RepoUpdateResult(
+            alias="backend", updated=True, file_count=10, symbol_count=50
+        )
 
         async def _run():
             with patch(
@@ -277,6 +294,7 @@ class TestUpdateWorkspace:
                 return await update_workspace(tmp_path, ws_config)
 
         import asyncio
+
         results = asyncio.run(_run())
         updated = [r for r in results if r.updated]
         assert len(updated) == 1
@@ -313,6 +331,7 @@ class TestUpdateWorkspace:
                 return await update_workspace(tmp_path, ws_config, repo_filter="backend")
 
         import asyncio
+
         results = asyncio.run(_run())
         # Only backend should appear (frontend filtered out)
         assert len(results) == 1
@@ -327,6 +346,7 @@ class TestUpdateWorkspace:
             return await update_workspace(tmp_path, ws_config, repo_filter="nonexistent")
 
         import asyncio
+
         with pytest.raises(ValueError, match="Unknown repo"):
             asyncio.run(_run())
 
@@ -344,6 +364,7 @@ class TestUpdateWorkspace:
             return await update_workspace(tmp_path, ws_config)
 
         import asyncio
+
         results = asyncio.run(_run())
         assert len(results) == 1
         # The pipeline ran (may have errored due to empty repo, but the
@@ -370,6 +391,7 @@ class TestUpdateWorkspace:
             return await update_workspace(tmp_path, ws_config, dry_run=True)
 
         import asyncio
+
         results = asyncio.run(_run())
         # Stale repos detected but not updated
         updated = [r for r in results if r.updated]
@@ -387,6 +409,7 @@ class TestCrossRepoHooks:
         ws_config = WorkspaceConfig(repos=[])
 
         import asyncio
+
         asyncio.run(run_cross_repo_hooks(ws_config, tmp_path, ["backend"]))
 
 

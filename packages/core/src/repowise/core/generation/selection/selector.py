@@ -62,7 +62,9 @@ class Selection:
     """Allow-set returned by :func:`select_pages`."""
 
     file_page_paths: list[str] = field(default_factory=list)
-    symbol_spotlights: list[tuple[str, str]] = field(default_factory=list)  # (file_path, symbol_name)
+    symbol_spotlights: list[tuple[str, str]] = field(
+        default_factory=list
+    )  # (file_path, symbol_name)
     module_groups: list[ModuleGroup] = field(default_factory=list)
     api_contract_paths: list[str] = field(default_factory=list)
     infra_paths: list[str] = field(default_factory=list)
@@ -124,11 +126,7 @@ def _is_infra_file(parsed: Any) -> bool:
 
 def _is_code_file(parsed: Any) -> bool:
     fi = parsed.file_info
-    return (
-        not fi.is_api_contract
-        and not _is_infra_file(parsed)
-        and fi.language in _CODE_LANGUAGES
-    )
+    return not fi.is_api_contract and not _is_infra_file(parsed) and fi.language in _CODE_LANGUAGES
 
 
 # ---------------------------------------------------------------------------

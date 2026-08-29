@@ -110,7 +110,7 @@ def _scan_go_file(text: str) -> tuple[str, bool, bool, bool]:
     return pkg_name, pkg_name == "main", build_constrained, has_init
 
 
-def _read_text(ctx: "ResolverContext", rel_path: str) -> str:
+def _read_text(ctx: ResolverContext, rel_path: str) -> str:
     if ctx.repo_path is None:
         return ""
     try:
@@ -119,9 +119,7 @@ def _read_text(ctx: "ResolverContext", rel_path: str) -> str:
         return ""
 
 
-def _import_path_for_dir(
-    pkg_dir: str, go_modules: tuple[tuple[str, str], ...]
-) -> str | None:
+def _import_path_for_dir(pkg_dir: str, go_modules: tuple[tuple[str, str], ...]) -> str | None:
     """Compute a package's import path from the enclosing module.
 
     *go_modules* is ``((module_dir, module_path), ...)`` sorted longest
@@ -138,11 +136,11 @@ def _import_path_for_dir(
     if best is None:
         return None
     module_dir, mod_path = best
-    suffix = pkg_dir[len(module_dir):].lstrip("/") if module_dir else pkg_dir
+    suffix = pkg_dir[len(module_dir) :].lstrip("/") if module_dir else pkg_dir
     return f"{mod_path}/{suffix}" if suffix else mod_path
 
 
-def build_go_package_index(ctx: "ResolverContext") -> GoPackageIndex:
+def build_go_package_index(ctx: ResolverContext) -> GoPackageIndex:
     """Group every ``.go`` file in ``ctx.path_set`` by package directory.
 
     One walk over the path set; each file is read at most once to detect
@@ -205,7 +203,7 @@ def build_go_package_index(ctx: "ResolverContext") -> GoPackageIndex:
 _INDEX_KEY = "_go_package_index"
 
 
-def get_or_build_go_index(ctx: "ResolverContext") -> GoPackageIndex:
+def get_or_build_go_index(ctx: ResolverContext) -> GoPackageIndex:
     """Return the cached GoPackageIndex, building it on first access."""
     cached = getattr(ctx, _INDEX_KEY, None)
     if cached is not None:

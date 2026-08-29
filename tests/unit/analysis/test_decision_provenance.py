@@ -13,7 +13,6 @@ from repowise.core.analysis.decision_provenance import (
     verify_quote,
 )
 
-
 # ---------------------------------------------------------------------------
 # Source ranking ladder
 # ---------------------------------------------------------------------------
@@ -21,7 +20,16 @@ from repowise.core.analysis.decision_provenance import (
 
 def test_source_rank_ladder_ordering():
     # adr > pr > commit > changelog > inline_marker > comment > test_name > inferred
-    order = ["adr", "pr", "commit", "changelog", "inline_marker", "comment", "test_name", "inferred"]
+    order = [
+        "adr",
+        "pr",
+        "commit",
+        "changelog",
+        "inline_marker",
+        "comment",
+        "test_name",
+        "inferred",
+    ]
     ranks = [rank_for_source(s) for s in order]
     assert ranks == sorted(ranks, reverse=True)
     assert ranks == [8, 7, 6, 5, 4, 3, 2, 1]

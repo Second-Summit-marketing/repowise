@@ -1,4 +1,4 @@
-﻿"""MCP Tool: get_community — explore architectural communities/clusters.
+"""MCP Tool: get_community — explore architectural communities/clusters.
 
 Returns the community a file belongs to, its members, cohesion score,
 label, and neighboring communities. Helps Claude Code understand module
@@ -18,13 +18,13 @@ from repowise.core.persistence.crud import (
 )
 from repowise.core.persistence.database import get_session
 from repowise.core.persistence.models import GraphNode
+from repowise.core.registry import mcp_tool_registry as mcp
 from repowise.server.mcp_server._helpers import (
     _get_repo,
     _resolve_repo_context,
     _unsupported_repo_all,
 )
 from repowise.server.mcp_server._meta import build_meta as _build_meta
-from repowise.core.registry import mcp_tool_registry as mcp
 
 
 def _parse_community_meta(node: GraphNode) -> dict[str, Any]:
@@ -122,9 +122,7 @@ async def get_community(
                     cohesion = meta.get("cohesion", 0.0)
         else:
             # Still need count
-            members = await get_community_members(
-                session, repo_id, community_id, limit=1000
-            )
+            members = await get_community_members(session, repo_id, community_id, limit=1000)
             member_count = len(members)
             if not label and members:
                 meta = _parse_community_meta(members[0])
@@ -139,18 +137,18 @@ async def get_community(
         for ce in cross_edges[:10]:  # cap at 10 neighbors
             neighbor_id = ce["target_community_id"]
             # Get one member to read the label
-            neighbor_members = await get_community_members(
-                session, repo_id, neighbor_id, limit=1
-            )
+            neighbor_members = await get_community_members(session, repo_id, neighbor_id, limit=1)
             neighbor_label = ""
             if neighbor_members:
                 nmeta = _parse_community_meta(neighbor_members[0])
                 neighbor_label = nmeta.get("label", "")
-            neighbor_communities.append({
-                "community_id": neighbor_id,
-                "label": neighbor_label,
-                "cross_edge_count": ce["edge_count"],
-            })
+            neighbor_communities.append(
+                {
+                    "community_id": neighbor_id,
+                    "label": neighbor_label,
+                    "cross_edge_count": ce["edge_count"],
+                }
+            )
 
     result: dict[str, Any] = {
         "target": target,

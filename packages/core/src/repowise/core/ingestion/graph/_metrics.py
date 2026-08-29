@@ -40,9 +40,7 @@ class MetricsMixin:
         values without recomputing them via NetworkX.
         """
         self._pagerank_cache = {n: float(m.get("pagerank", 0.0)) for n, m in metrics.items()}
-        self._betweenness_cache = {
-            n: float(m.get("betweenness", 0.0)) for n, m in metrics.items()
-        }
+        self._betweenness_cache = {n: float(m.get("betweenness", 0.0)) for n, m in metrics.items()}
         self._community_cache = {n: int(m.get("community_id", 0)) for n, m in metrics.items()}
         self._in_degree_cache = {n: int(m.get("in_degree", 0)) for n, m in metrics.items()}
         self._out_degree_cache = {n: int(m.get("out_degree", 0)) for n, m in metrics.items()}

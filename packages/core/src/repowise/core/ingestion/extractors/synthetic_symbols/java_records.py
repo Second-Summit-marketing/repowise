@@ -23,7 +23,7 @@ if TYPE_CHECKING:
     from tree_sitter import Node
 
 
-def _record_components(record_node: "Node", src: str) -> list[tuple[str, str]]:
+def _record_components(record_node: Node, src: str) -> list[tuple[str, str]]:
     """Return [(name, type_text), ...] for each component of a record header."""
     params = record_node.child_by_field_name("parameters")
     if params is None:
@@ -50,9 +50,7 @@ def _record_components(record_node: "Node", src: str) -> list[tuple[str, str]]:
     return out
 
 
-def java_record_synthetic_symbols(
-    root: "Node", src: str, file_info: FileInfo
-) -> list[Symbol]:
+def java_record_synthetic_symbols(root: Node, src: str, file_info: FileInfo) -> list[Symbol]:
     """Emit canonical constructor + accessors + equals/hashCode/toString."""
     if "record" not in src:
         return []
@@ -74,41 +72,66 @@ def java_record_synthetic_symbols(
         components = _record_components(node, src)
 
         # Canonical constructor (same name as the record).
-        out.append(build_synthetic_symbol(
-            name=record_name, kind="function",
-            signature=f"public {record_name}("
-                      + ", ".join(f"{t} {n}" for n, t in components)
-                      + ")",
-            start_line=line, end_line=line,
-            file_info=file_info, parent_name=record_name,
-        ))
+        out.append(
+            build_synthetic_symbol(
+                name=record_name,
+                kind="function",
+                signature=f"public {record_name}("
+                + ", ".join(f"{t} {n}" for n, t in components)
+                + ")",
+                start_line=line,
+                end_line=line,
+                file_info=file_info,
+                parent_name=record_name,
+            )
+        )
 
         # Component accessors — same name as the component, zero args.
         for comp_name, comp_type in components:
-            out.append(build_synthetic_symbol(
-                name=comp_name, kind="method",
-                signature=f"public {comp_type or 'Object'} {comp_name}()",
-                start_line=line, end_line=line,
-                file_info=file_info, parent_name=record_name,
-            ))
+            out.append(
+                build_synthetic_symbol(
+                    name=comp_name,
+                    kind="method",
+                    signature=f"public {comp_type or 'Object'} {comp_name}()",
+                    start_line=line,
+                    end_line=line,
+                    file_info=file_info,
+                    parent_name=record_name,
+                )
+            )
 
         # Object-contract methods every record gets.
-        out.append(build_synthetic_symbol(
-            name="equals", kind="method",
-            signature="public boolean equals(Object)",
-            start_line=line, end_line=line,
-            file_info=file_info, parent_name=record_name,
-        ))
-        out.append(build_synthetic_symbol(
-            name="hashCode", kind="method",
-            signature="public int hashCode()",
-            start_line=line, end_line=line,
-            file_info=file_info, parent_name=record_name,
-        ))
-        out.append(build_synthetic_symbol(
-            name="toString", kind="method",
-            signature="public String toString()",
-            start_line=line, end_line=line,
-            file_info=file_info, parent_name=record_name,
-        ))
+        out.append(
+            build_synthetic_symbol(
+                name="equals",
+                kind="method",
+                signature="public boolean equals(Object)",
+                start_line=line,
+                end_line=line,
+                file_info=file_info,
+                parent_name=record_name,
+            )
+        )
+        out.append(
+            build_synthetic_symbol(
+                name="hashCode",
+                kind="method",
+                signature="public int hashCode()",
+                start_line=line,
+                end_line=line,
+                file_info=file_info,
+                parent_name=record_name,
+            )
+        )
+        out.append(
+            build_synthetic_symbol(
+                name="toString",
+                kind="method",
+                signature="public String toString()",
+                start_line=line,
+                end_line=line,
+                file_info=file_info,
+                parent_name=record_name,
+            )
+        )
     return out

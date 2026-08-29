@@ -186,14 +186,14 @@ SPEC = LanguageSpec(
     tag="mylang",
     display_name="MyLang",
     extensions=frozenset({".ml"}),
-    grammar_package="tree_sitter_mylang",       # PyPI package name
-    scm_file="mylang.scm",                      # query file name
+    grammar_package="tree_sitter_mylang",  # PyPI package name
+    scm_file="mylang.scm",  # query file name
     heritage_node_types=frozenset({"class_declaration"}),
     entry_point_patterns=("main.ml",),
     manifest_files=("mylang.toml",),
     shebang_tokens=("mylang",),
     builtin_calls=frozenset({"print", "len"}),  # filter from call graph
-    builtin_parents=frozenset({"Object"}),       # filter from heritage
+    builtin_parents=frozenset({"Object"}),  # filter from heritage
     color_hex="#AB47BC",
 )
 ```

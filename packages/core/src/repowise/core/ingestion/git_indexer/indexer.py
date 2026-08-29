@@ -115,9 +115,7 @@ class GitIndexer:
         if not self.follow_renames:
             from ..git_commit_index import load_commit_index
 
-            commit_index = load_commit_index(
-                repo, self.commit_limit, set(indexable_files)
-            )
+            commit_index = load_commit_index(repo, self.commit_limit, set(indexable_files))
 
         include_blame = self.tier.includes_blame
 
@@ -126,9 +124,7 @@ class GitIndexer:
             try:
                 import git as gitpython
 
-                thread_repo = gitpython.Repo(
-                    self.repo_path, search_parent_directories=True
-                )
+                thread_repo = gitpython.Repo(self.repo_path, search_parent_directories=True)
                 try:
                     precomputed = commit_index.get(file_path) if commit_index else None
                     return index_file(
@@ -160,9 +156,7 @@ class GitIndexer:
                     )
                     result = {"file_path": file_path}
                 except Exception as exc:
-                    logger.debug(
-                        "Git indexing failed for file", path=file_path, error=str(exc)
-                    )
+                    logger.debug("Git indexing failed for file", path=file_path, error=str(exc))
                     result = {"file_path": file_path}
                 if on_file_done is not None:
                     on_file_done()
@@ -253,9 +247,7 @@ class GitIndexer:
             try:
                 import git as gitpython
 
-                thread_repo = gitpython.Repo(
-                    self.repo_path, search_parent_directories=True
-                )
+                thread_repo = gitpython.Repo(self.repo_path, search_parent_directories=True)
                 try:
                     return index_file(
                         thread_repo,

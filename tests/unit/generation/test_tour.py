@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 from repowise.core.generation.tour import (
     DEFAULT_MAX_STOPS,
@@ -68,9 +68,7 @@ def test_build_tour_only_references_documented_pages():
     pr = {"main.py": 0.9, "a.py": 0.5, "b.py": 0.3, "undocumented.py": 0.2}
     edges = [("main.py", "a.py"), ("a.py", "b.py"), ("main.py", "undocumented.py")]
     documented = {"main.py", "a.py", "b.py"}  # undocumented.py NOT selected
-    stops = build_tour(
-        files, pr, edges, file_page_paths=documented, repo_name="myrepo"
-    )
+    stops = build_tour(files, pr, edges, file_page_paths=documented, repo_name="myrepo")
     targets = {s.target_path for s in stops}
     assert "undocumented.py" not in targets
     assert "myrepo" in targets  # overview opens the tour
@@ -106,7 +104,7 @@ def test_build_tour_weaves_infra_last():
 def test_build_tour_respects_max_stops():
     files = _repo({f"f{i}.py": (i == 0) for i in range(50)})
     pr = {f"f{i}.py": 1.0 - i * 0.01 for i in range(50)}
-    edges = [(f"f{i}.py", f"f{i+1}.py") for i in range(49)]
+    edges = [(f"f{i}.py", f"f{i + 1}.py") for i in range(49)]
     documented = {f"f{i}.py" for i in range(50)}
     stops = build_tour(files, pr, edges, file_page_paths=documented, repo_name="r")
     assert len(stops) <= DEFAULT_MAX_STOPS

@@ -815,8 +815,7 @@ snippet for `"minimal"` pages, include extra analysis instructions for `"thoroug
 ### 10.10 `_sort_level_files` is defined but never awaited (MINOR)
 
 ```python
-async def _sort_level_files(self, files, git_meta_map, pagerank) -> list[ParsedFile]:
-    ...
+async def _sort_level_files(self, files, git_meta_map, pagerank) -> list[ParsedFile]: ...
 ```
 
 This method is defined but never called in `generate_all()`. Level 2 processes

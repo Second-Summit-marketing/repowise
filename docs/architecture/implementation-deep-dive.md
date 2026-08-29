@@ -376,7 +376,7 @@ Level 7: infra_page         ← Dockerfiles, Makefiles, Terraform
 Not every file deserves its own wiki page. The budget controls cost:
 
 ```python
-budget = max(50, int(total_files * 0.10))   # at most 10% of files, minimum 50
+budget = max(50, int(total_files * 0.10))  # at most 10% of files, minimum 50
 ```
 
 The budget is allocated across page types:

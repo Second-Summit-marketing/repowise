@@ -71,7 +71,9 @@ async def test_concurrent_writers_do_not_lock(tmp_path: Path) -> None:
         await init_db(engine)
         # Seed one row so the second writer has something to update.
         async with engine.begin() as conn:
-            await conn.execute(text("CREATE TABLE IF NOT EXISTS t (k INTEGER PRIMARY KEY, v INTEGER)"))
+            await conn.execute(
+                text("CREATE TABLE IF NOT EXISTS t (k INTEGER PRIMARY KEY, v INTEGER)")
+            )
             await conn.execute(text("INSERT INTO t (k, v) VALUES (1, 0)"))
     finally:
         await engine.dispose()

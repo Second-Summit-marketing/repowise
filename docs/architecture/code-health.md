@@ -217,10 +217,10 @@ async def _run_health_analysis(graph_builder, git_meta_map, parsed_files, *, rep
 
     # 3. Construct the analyzer with all inputs it needs.
     analyzer = HealthAnalyzer(
-        graph_builder.graph(),       # NetworkX DiGraph for dependents
-        git_meta_map=git_meta_map,   # hotspot bit, owners, co-change, bus factor
-        parsed_files=parsed_files,   # ParsedFile objects from the AST phase
-        module_map=module_map,       # community labels
+        graph_builder.graph(),  # NetworkX DiGraph for dependents
+        git_meta_map=git_meta_map,  # hotspot bit, owners, co-change, bus factor
+        parsed_files=parsed_files,  # ParsedFile objects from the AST phase
+        module_map=module_map,  # community labels
     )
 
     # 4. Pick sync vs parallel based on repo size. Tree-sitter releases the
@@ -231,7 +231,7 @@ async def _run_health_analysis(graph_builder, git_meta_map, parsed_files, *, rep
     else:
         report = await asyncio.to_thread(analyzer.analyze, analyzer_config)
 
-    return report                    # carried on PipelineResult.health_report
+    return report  # carried on PipelineResult.health_report
 ```
 
 Then `core/pipeline/persist.py` writes everything in one session:
@@ -311,8 +311,9 @@ from `biomarkers/base.py`:
 
 ```python
 class Biomarker(Protocol):
-    name: str       # "brain_method", "nested_complexity", ...
-    category: str   # see scoring.CATEGORY_CAPS
+    name: str  # "brain_method", "nested_complexity", ...
+    category: str  # see scoring.CATEGORY_CAPS
+
     def detect(self, ctx: FileContext) -> list[BiomarkerResult]: ...
 ```
 

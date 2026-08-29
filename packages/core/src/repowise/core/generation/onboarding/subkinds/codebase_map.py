@@ -87,9 +87,7 @@ def _build(signals: OnboardingSignals) -> CodebaseMapContext | None:
 
         # Entry points within the directory (cap at 3 — overflow goes in the
         # full top_files list).
-        entry_points = sorted(
-            (f.file_info.path for f in files if f.file_info.is_entry_point)
-        )[:3]
+        entry_points = sorted(f.file_info.path for f in files if f.file_info.is_entry_point)[:3]
 
         # Top files by PageRank within the directory (skip generated/clones).
         ranked = sorted(
@@ -104,9 +102,9 @@ def _build(signals: OnboardingSignals) -> CodebaseMapContext | None:
             for f in files
             if signals.community.get(f.file_info.path) is not None
         }
-        labels = sorted(
-            {label_by_cid[cid] for cid in cids_here if cid in label_by_cid}
-        )[:_MAX_COMMUNITY_LABELS_PER_DIR]
+        labels = sorted({label_by_cid[cid] for cid in cids_here if cid in label_by_cid})[
+            :_MAX_COMMUNITY_LABELS_PER_DIR
+        ]
 
         directories.append(
             DirectorySummary(

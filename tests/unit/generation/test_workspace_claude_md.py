@@ -10,7 +10,6 @@ from repowise.core.generation.editor_files.data import (
     WorkspaceRepoSummary,
 )
 
-
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
@@ -183,6 +182,7 @@ def test_render_limits_co_changes_to_ten(gen):
     assert result.count("source_repo") == 0  # field names not in output
     # Count occurrences of "file_" pattern — at most 10
     import re
+
     matches = re.findall(r"file_\d+\.py", result)
     assert len(matches) <= 10
 
@@ -390,8 +390,6 @@ def test_contracts_by_type_shown_when_present(gen):
             "contract_id": "GET::/v1/ping",
         }
     ]
-    result = gen.render(
-        _make_data(contract_links=links, contracts_by_type={"http": 3, "grpc": 1})
-    )
+    result = gen.render(_make_data(contract_links=links, contracts_by_type={"http": 3, "grpc": 1}))
     assert "http: 3" in result
     assert "grpc: 1" in result

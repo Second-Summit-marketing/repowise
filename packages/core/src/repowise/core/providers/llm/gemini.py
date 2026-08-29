@@ -20,7 +20,8 @@ import structlog
 # Suppress "Both GOOGLE_API_KEY and GEMINI_API_KEY are set" from google-genai SDK.
 # We resolve and pass the key explicitly, so the env-var conflict warning is noise.
 logging.getLogger("google_genai._api_client").setLevel(logging.ERROR)
-from typing import TYPE_CHECKING, Any, AsyncIterator
+from collections.abc import AsyncIterator
+from typing import TYPE_CHECKING, Any
 
 from tenacity import (
     RetryError,
@@ -69,13 +70,11 @@ class GeminiProvider(BaseProvider):
         api_key: str | None = None,
         base_url: str | None = None,
         rate_limiter: RateLimiter | None = None,
-        cost_tracker: "CostTracker | None" = None,
+        cost_tracker: CostTracker | None = None,
     ) -> None:
         self._model = model
         self._api_key = (
-            api_key
-            or os.environ.get("GEMINI_API_KEY")
-            or os.environ.get("GOOGLE_API_KEY")
+            api_key or os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
         )
         if not self._api_key:
             raise ProviderError(
@@ -207,7 +206,9 @@ class GeminiProvider(BaseProvider):
                     "prompt_token_count": getattr(usage, "prompt_token_count", 0) or 0,
                     "candidates_token_count": getattr(usage, "candidates_token_count", 0) or 0,
                     "total_token_count": getattr(usage, "total_token_count", 0) or 0,
-                } if usage else {},
+                }
+                if usage
+                else {},
             )
 
         try:
@@ -265,7 +266,6 @@ class GeminiProvider(BaseProvider):
         yielded and the caller must handle it (though this will fail on
         the next round-trip due to missing thought signatures).
         """
-        import json as _json
 
         model_name = self._model
         api_key = self._api_key
@@ -303,11 +303,13 @@ class GeminiProvider(BaseProvider):
             for t in tools:
                 fn = t.get("function", t)
                 params = fn.get("parameters", {})
-                declarations.append(genai_types.FunctionDeclaration(
-                    name=fn["name"],
-                    description=fn.get("description", ""),
-                    parameters=params if params else None,
-                ))
+                declarations.append(
+                    genai_types.FunctionDeclaration(
+                        name=fn["name"],
+                        description=fn.get("description", ""),
+                        parameters=params if params else None,
+                    )
+                )
             gemini_tools = [genai_types.Tool(function_declarations=declarations)]
 
         config = genai_types.GenerateContentConfig(
@@ -417,13 +419,17 @@ def _to_gemini_contents(messages: list[dict[str, Any]]) -> list:
             # Tool result → function_response part
             content_str = msg.get("content", "{}")
             try:
-                response_data = _json.loads(content_str) if isinstance(content_str, str) else content_str
+                response_data = (
+                    _json.loads(content_str) if isinstance(content_str, str) else content_str
+                )
             except Exception:
                 response_data = {"result": content_str}
-            parts.append(genai_types.Part.from_function_response(
-                name=msg.get("name", "unknown"),
-                response=response_data,
-            ))
+            parts.append(
+                genai_types.Part.from_function_response(
+                    name=msg.get("name", "unknown"),
+                    response=response_data,
+                )
+            )
             gemini_role = "user"
         elif role == "assistant":
             text = msg.get("content")
@@ -439,10 +445,12 @@ def _to_gemini_contents(messages: list[dict[str, Any]]) -> list:
                         args = {}
                 else:
                     args = args_str
-                parts.append(genai_types.Part.from_function_call(
-                    name=fn.get("name", ""),
-                    args=args,
-                ))
+                parts.append(
+                    genai_types.Part.from_function_call(
+                        name=fn.get("name", ""),
+                        args=args,
+                    )
+                )
         else:
             parts.append(genai_types.Part.from_text(text=msg.get("content", "")))
 

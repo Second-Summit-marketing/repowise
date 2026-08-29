@@ -51,9 +51,7 @@ _SYNTHETIC_PROVIDERS: dict[str, list[_Provider]] = {
 }
 
 
-def extract_synthetic_symbols(
-    root: "Node", src: str, file_info: FileInfo
-) -> list[Symbol]:
+def extract_synthetic_symbols(root: Node, src: str, file_info: FileInfo) -> list[Symbol]:
     """Dispatch to the language-appropriate synthetic-symbol providers.
 
     Returns an empty list for languages with no registered provider.

@@ -26,7 +26,8 @@ Custom provider registration:
 from __future__ import annotations
 
 import importlib
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 from repowise.core.providers.llm.base import BaseProvider
 from repowise.core.rate_limiter import PROVIDER_DEFAULTS, RateLimitConfig, RateLimiter
@@ -117,10 +118,7 @@ def get_provider(
 
     if name not in _BUILTIN_PROVIDERS:
         available = sorted(set(_BUILTIN_PROVIDERS) | set(_custom_providers))
-        raise ValueError(
-            f"Unknown provider: {name!r}. "
-            f"Available providers: {available}"
-        )
+        raise ValueError(f"Unknown provider: {name!r}. Available providers: {available}")
 
     # Attach rate limiter (skip for mock — tests should run without limits)
     if with_rate_limiter and name != "mock":

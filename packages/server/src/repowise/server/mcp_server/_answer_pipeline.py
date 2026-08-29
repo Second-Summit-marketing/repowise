@@ -288,9 +288,7 @@ async def expand_via_graph(hits: list[dict], ctx: Any) -> list[dict]:
     """
     if not hits:
         return hits
-    seed_paths = [
-        h.get("target_path") for h in hits[:_GRAPH_EXPAND_TOP_N] if h.get("target_path")
-    ]
+    seed_paths = [h.get("target_path") for h in hits[:_GRAPH_EXPAND_TOP_N] if h.get("target_path")]
     if not seed_paths:
         return hits
     existing = {h.get("target_path") for h in hits}
@@ -349,18 +347,20 @@ async def expand_via_graph(hits: list[dict], ctx: Any) -> list[dict]:
     parent_score = max((h.get("score", 0.0) for h in hits[:_GRAPH_EXPAND_TOP_N]), default=0.0)
     candidates: list[dict] = []
     for path, summary, page_type in page_rows:
-        candidates.append({
-            "page_id": f"file_page:{path}",
-            "target_path": path,
-            "title": f"File: {path}",
-            "summary": summary or "",
-            "snippet": (summary or "")[:200],
-            "page_type": page_type or "file_page",
-            "score": parent_score * _GRAPH_EXPAND_DAMPING,
-            "_sources": {"graph_expand"},
-            "_expanded_from": "graph",
-            "_pagerank": pr_by_path.get(path, 0.0),
-        })
+        candidates.append(
+            {
+                "page_id": f"file_page:{path}",
+                "target_path": path,
+                "title": f"File: {path}",
+                "summary": summary or "",
+                "snippet": (summary or "")[:200],
+                "page_type": page_type or "file_page",
+                "score": parent_score * _GRAPH_EXPAND_DAMPING,
+                "_sources": {"graph_expand"},
+                "_expanded_from": "graph",
+                "_pagerank": pr_by_path.get(path, 0.0),
+            }
+        )
 
     # Rank candidates by PageRank within the expansion set so we pick the
     # most central neighbor first when we have multiple plausible ones.

@@ -15,7 +15,7 @@ import io
 import re
 import sys
 from collections import Counter
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import PurePosixPath
 
 import networkx as nx
@@ -31,30 +31,77 @@ _MAX_COMMUNITY_FRACTION = 0.30
 _MIN_SPLIT_SIZE = 20
 
 # Edge types to include when building file-level community subgraph
-_FILE_COMMUNITY_EDGE_TYPES = frozenset({
-    "imports", "framework", "dynamic", "extends", "implements",
-})
+_FILE_COMMUNITY_EDGE_TYPES = frozenset(
+    {
+        "imports",
+        "framework",
+        "dynamic",
+        "extends",
+        "implements",
+    }
+)
 
 # Edge types to include when building symbol-level community subgraph
-_SYMBOL_COMMUNITY_EDGE_TYPES = frozenset({
-    "calls", "extends", "implements", "has_method",
-})
+_SYMBOL_COMMUNITY_EDGE_TYPES = frozenset(
+    {
+        "calls",
+        "extends",
+        "implements",
+        "has_method",
+    }
+)
 
 # Generic directory segments excluded from heuristic labeling.
 # These are organisational containers, not meaningful domain labels.
-_GENERIC_SEGMENTS = frozenset({
-    "src", "lib", "core", "common", "shared", "internal", "pkg",
-    "main", "app", "utils", "helpers", "index", "mod",
-    # Monorepo organisational directories
-    "packages", "modules", "workspace", "workspaces", "libs",
-    "projects", "services", "apps",
-})
+_GENERIC_SEGMENTS = frozenset(
+    {
+        "src",
+        "lib",
+        "core",
+        "common",
+        "shared",
+        "internal",
+        "pkg",
+        "main",
+        "app",
+        "utils",
+        "helpers",
+        "index",
+        "mod",
+        # Monorepo organisational directories
+        "packages",
+        "modules",
+        "workspace",
+        "workspaces",
+        "libs",
+        "projects",
+        "services",
+        "apps",
+    }
+)
 
 # Keywords checked in filename stems for fallback labeling
 _LABEL_KEYWORDS = (
-    "api", "auth", "model", "service", "handler", "router", "db",
-    "cache", "worker", "util", "test", "config", "middleware", "schema",
-    "controller", "view", "store", "hook", "plugin", "adapter",
+    "api",
+    "auth",
+    "model",
+    "service",
+    "handler",
+    "router",
+    "db",
+    "cache",
+    "worker",
+    "util",
+    "test",
+    "config",
+    "middleware",
+    "schema",
+    "controller",
+    "view",
+    "store",
+    "hook",
+    "plugin",
+    "adapter",
 )
 
 
@@ -153,7 +200,8 @@ def _partition(G: nx.Graph) -> tuple[dict, str]:
 
 
 def _split_community(
-    G: nx.Graph, nodes: list[str],
+    G: nx.Graph,
+    nodes: list[str],
 ) -> list[list[str]]:
     """Run a second partition pass on an oversized community subgraph."""
     subgraph = G.subgraph(nodes)
@@ -312,7 +360,7 @@ def _heuristic_label(member_paths: list[str], community_id: int) -> str:
     return f"cluster_{community_id}"
 
 
-def _deduplicate_labels(communities_info: dict[int, "CommunityInfo"]) -> None:
+def _deduplicate_labels(communities_info: dict[int, CommunityInfo]) -> None:
     """Add sub-labels to disambiguate communities that share the same label.
 
     Mutates *communities_info* in place.  Only touches communities whose
@@ -348,7 +396,8 @@ def _deduplicate_labels(communities_info: dict[int, "CommunityInfo"]) -> None:
 
 
 def _dominant_language(
-    members: list[str], graph: nx.DiGraph,
+    members: list[str],
+    graph: nx.DiGraph,
 ) -> str:
     """Find the most common language among community members."""
     lang_counter: Counter[str] = Counter()
@@ -430,10 +479,7 @@ def detect_file_communities(
         - algorithm_used: "leiden" or "louvain"
     """
     # Extract file nodes (exclude external nodes — they're structural noise)
-    file_nodes = [
-        n for n, d in graph.nodes(data=True)
-        if d.get("node_type", "file") == "file"
-    ]
+    file_nodes = [n for n, d in graph.nodes(data=True) if d.get("node_type", "file") == "file"]
 
     if not file_nodes:
         return {}, {}, "none"
@@ -502,7 +548,11 @@ def detect_file_communities(
     full_undirected.add_nodes_from(file_nodes)
     for u, v, d in graph.edges(data=True):
         edge_type = d.get("edge_type", "imports")
-        if edge_type in _FILE_COMMUNITY_EDGE_TYPES and u in full_undirected and v in full_undirected:
+        if (
+            edge_type in _FILE_COMMUNITY_EDGE_TYPES
+            and u in full_undirected
+            and v in full_undirected
+        ):
             if not full_undirected.has_edge(u, v):
                 full_undirected.add_edge(u, v)
 
@@ -543,10 +593,7 @@ def detect_symbol_communities(graph: nx.DiGraph) -> dict[str, int]:
 
     Returns {symbol_id: community_id}.
     """
-    symbol_nodes = [
-        n for n, d in graph.nodes(data=True)
-        if d.get("node_type") == "symbol"
-    ]
+    symbol_nodes = [n for n, d in graph.nodes(data=True) if d.get("node_type") == "symbol"]
 
     if not symbol_nodes:
         return {}
@@ -558,11 +605,7 @@ def detect_symbol_communities(graph: nx.DiGraph) -> dict[str, int]:
 
     for u, v, d in graph.edges(data=True):
         edge_type = d.get("edge_type")
-        if (
-            edge_type in _SYMBOL_COMMUNITY_EDGE_TYPES
-            and u in symbol_set
-            and v in symbol_set
-        ):
+        if edge_type in _SYMBOL_COMMUNITY_EDGE_TYPES and u in symbol_set and v in symbol_set:
             if not undirected.has_edge(u, v):
                 undirected.add_edge(u, v)
 

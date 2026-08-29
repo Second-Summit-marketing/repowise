@@ -25,12 +25,11 @@ ingestion boundary; cost is acceptable (≲ 1 ms for typical files).
 
 ```python
 from repowise.core.analysis.health.complexity import (
-    FunctionComplexity, walk_file_complexity,
+    FunctionComplexity,
+    walk_file_complexity,
 )
 
-results: list[FunctionComplexity] = walk_file_complexity(
-    abs_path, language, source_bytes
-)
+results: list[FunctionComplexity] = walk_file_complexity(abs_path, language, source_bytes)
 ```
 
 ## Inputs

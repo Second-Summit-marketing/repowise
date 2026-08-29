@@ -108,8 +108,7 @@ class InProcessGraphStore(GraphStore):
             return list(self._graph.predecessors(node_id))
         if direction == "both":
             return list(
-                set(self._graph.successors(node_id))
-                | set(self._graph.predecessors(node_id))
+                set(self._graph.successors(node_id)) | set(self._graph.predecessors(node_id))
             )
         raise ValueError(f"direction must be 'out' | 'in' | 'both', got {direction!r}")
 
@@ -144,9 +143,7 @@ class InProcessGraphStore(GraphStore):
                 # no external dependency, fine quality at this graph size.
                 from networkx.algorithms.community import greedy_modularity_communities
 
-                for cid, members in enumerate(
-                    greedy_modularity_communities(file_subgraph)
-                ):
+                for cid, members in enumerate(greedy_modularity_communities(file_subgraph)):
                     for node in members:
                         mapping[node] = cid
             self._communities_cache = mapping

@@ -339,5 +339,3 @@ def test_scc_page_has_heading(jinja_env, scc_page_ctx):
 def test_scc_page_contains_cycle_description(jinja_env, scc_page_ctx):
     result = render(jinja_env, "scc_page.j2", scc_page_ctx)
     assert scc_page_ctx.cycle_description in result
-
-

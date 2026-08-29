@@ -43,7 +43,9 @@ from repowise.cli.helpers import (
 )
 
 
-def _reparse(repo_path: Path, exclude_patterns: list[str]) -> tuple[list[Any], dict[str, bytes], Any]:
+def _reparse(
+    repo_path: Path, exclude_patterns: list[str]
+) -> tuple[list[Any], dict[str, bytes], Any]:
     """Parse files for ASTs + source bytes WITHOUT building/resolving the graph.
 
     The graph is rehydrated from SQL separately; here we only need the parsed
@@ -109,9 +111,7 @@ async def _backfill_git(
             console.print(
                 "[dim]Found an interrupted git backfill — resuming (re-running FULL tier).[/dim]"
             )
-        summary, git_results = await backfill_full_tier(
-            indexer, repo_id, job_store=job_store
-        )
+        summary, git_results = await backfill_full_tier(indexer, repo_id, job_store=job_store)
         if git_results:
             await upsert_git_metadata_bulk(session, repo_id, git_results)
             await recompute_git_percentiles(session, repo_id)

@@ -400,6 +400,7 @@ Example: adding `cursor.md` support.
 ```python
 from .base import BaseEditorFileGenerator
 
+
 class CursorMdGenerator(BaseEditorFileGenerator):
     filename = "cursor.md"
     marker_tag = "REPOWISE"
@@ -465,6 +466,7 @@ In `_maybe_generate_claude_md()` (or extract a more generic
 # After existing CLAUDE.md generation
 if cfg.get("editor_files", {}).get("cursor_md", False):  # default off
     from repowise.core.generation.editor_files import CursorMdGenerator
+
     CursorMdGenerator().write(repo_path, data)
 ```
 

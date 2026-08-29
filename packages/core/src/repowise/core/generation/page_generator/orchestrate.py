@@ -153,11 +153,7 @@ class _GenerationRun:
         )
 
     async def _seed_resume(self) -> None:
-        if (
-            self.job_system is not None
-            and self.resume
-            and self.vector_store is not None
-        ):
+        if self.job_system is not None and self.resume and self.vector_store is not None:
             self.completed_ids = await self.vector_store.list_page_ids()
             if self.completed_ids:
                 log.info(
@@ -243,7 +239,8 @@ class _GenerationRun:
         layer_page_count = 0
         if self.kg_ctx.available:
             layer_page_count = sum(
-                1 for l in self.kg_ctx.get_layers()
+                1
+                for l in self.kg_ctx.get_layers()
                 if len([n for n in l.get("nodeIds", []) if n.startswith("file:")]) >= 3
             )
         estimated_total = (
@@ -303,7 +300,9 @@ class _GenerationRun:
         file_layers: dict[str, str] = {}
         for path in self.sel_file_paths:
             kg_fc = self.kg_ctx.get_file_context(path) if self.kg_ctx.available else None
-            file_layers[path] = (kg_fc.layer_name if kg_fc and kg_fc.layer_name else "") or infer_layer(path)
+            file_layers[path] = (
+                kg_fc.layer_name if kg_fc and kg_fc.layer_name else ""
+            ) or infer_layer(path)
         self.layer_order = compute_layer_order(file_layers, import_edges)
 
     # ------------------------------------------------------------------
@@ -446,7 +445,9 @@ class _GenerationRun:
             try:
                 from ..kg_enrichment import enrich_tour_with_wiki_links
 
-                rp = Path(self.repo_path) if not isinstance(self.repo_path, Path) else self.repo_path
+                rp = (
+                    Path(self.repo_path) if not isinstance(self.repo_path, Path) else self.repo_path
+                )
                 kg_path = rp / ".repowise" / "knowledge-graph.json"
                 if kg_path.exists():
                     enrich_tour_with_wiki_links(kg_path, all_pages)

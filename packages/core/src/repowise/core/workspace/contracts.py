@@ -14,7 +14,7 @@ import json
 import logging
 from collections import defaultdict
 from dataclasses import asdict, dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -141,9 +141,7 @@ class ContractStore:
             version=data.get("version", 1),
             generated_at=data.get("generated_at", ""),
             contracts=[Contract.from_dict(c) for c in data.get("contracts", [])],
-            contract_links=[
-                ContractLink.from_dict(lk) for lk in data.get("contract_links", [])
-            ],
+            contract_links=[ContractLink.from_dict(lk) for lk in data.get("contract_links", [])],
         )
 
 
@@ -205,10 +203,9 @@ def _find_matching_keys(
 
     # HTTP wildcard: consumer http::*::/path matches any method on that path
     if normalized.startswith("http::*::"):
-        path_suffix = normalized[len("http::*::"):]
+        path_suffix = normalized[len("http::*::") :]
         return [
-            k for k in provider_index
-            if k.startswith("http::") and k.endswith(f"::{path_suffix}")
+            k for k in provider_index if k.startswith("http::") and k.endswith(f"::{path_suffix}")
         ]
 
     # HTTP: check for wildcard providers (http::*::/path from Go HandleFunc)
@@ -270,20 +267,22 @@ def match_contracts(contracts: list[Contract]) -> list[ContractLink]:
                     continue
                 seen.add(dedup_key)
 
-                links.append(ContractLink(
-                    contract_id=consumer.contract_id,
-                    contract_type=consumer.contract_type,
-                    match_type="exact",
-                    confidence=min(provider.confidence, consumer.confidence),
-                    provider_repo=provider.repo,
-                    provider_file=provider.file_path,
-                    provider_symbol=provider.symbol_name,
-                    provider_service=provider.service,
-                    consumer_repo=consumer.repo,
-                    consumer_file=consumer.file_path,
-                    consumer_symbol=consumer.symbol_name,
-                    consumer_service=consumer.service,
-                ))
+                links.append(
+                    ContractLink(
+                        contract_id=consumer.contract_id,
+                        contract_type=consumer.contract_type,
+                        match_type="exact",
+                        confidence=min(provider.confidence, consumer.confidence),
+                        provider_repo=provider.repo,
+                        provider_file=provider.file_path,
+                        provider_symbol=provider.symbol_name,
+                        provider_service=provider.service,
+                        consumer_repo=consumer.repo,
+                        consumer_file=consumer.file_path,
+                        consumer_symbol=consumer.symbol_name,
+                        consumer_service=consumer.service,
+                    )
+                )
 
     return links
 
@@ -300,35 +299,39 @@ def _build_manual_links(
     result: list[ContractLink] = []
     for ml in manual_links:
         if ml.from_role == "consumer":
-            result.append(ContractLink(
-                contract_id=ml.contract_id,
-                contract_type=ml.contract_type,
-                match_type="manual",
-                confidence=1.0,
-                provider_repo=ml.to_repo,
-                provider_file="",
-                provider_symbol="",
-                provider_service=None,
-                consumer_repo=ml.from_repo,
-                consumer_file="",
-                consumer_symbol="",
-                consumer_service=None,
-            ))
+            result.append(
+                ContractLink(
+                    contract_id=ml.contract_id,
+                    contract_type=ml.contract_type,
+                    match_type="manual",
+                    confidence=1.0,
+                    provider_repo=ml.to_repo,
+                    provider_file="",
+                    provider_symbol="",
+                    provider_service=None,
+                    consumer_repo=ml.from_repo,
+                    consumer_file="",
+                    consumer_symbol="",
+                    consumer_service=None,
+                )
+            )
         else:
-            result.append(ContractLink(
-                contract_id=ml.contract_id,
-                contract_type=ml.contract_type,
-                match_type="manual",
-                confidence=1.0,
-                provider_repo=ml.from_repo,
-                provider_file="",
-                provider_symbol="",
-                provider_service=None,
-                consumer_repo=ml.to_repo,
-                consumer_file="",
-                consumer_symbol="",
-                consumer_service=None,
-            ))
+            result.append(
+                ContractLink(
+                    contract_id=ml.contract_id,
+                    contract_type=ml.contract_type,
+                    match_type="manual",
+                    confidence=1.0,
+                    provider_repo=ml.from_repo,
+                    provider_file="",
+                    provider_symbol="",
+                    provider_service=None,
+                    consumer_repo=ml.to_repo,
+                    consumer_file="",
+                    consumer_symbol="",
+                    consumer_service=None,
+                )
+            )
     return result
 
 
@@ -431,9 +434,9 @@ async def run_contract_extraction(
 
         return contracts
 
-    results = await asyncio.gather(*[
-        _extract_one_repo(alias, path) for alias, path in repo_paths.items()
-    ])
+    results = await asyncio.gather(
+        *[_extract_one_repo(alias, path) for alias, path in repo_paths.items()]
+    )
     all_contracts: list[Contract] = []
     for repo_contracts in results:
         all_contracts.extend(repo_contracts)
@@ -447,7 +450,7 @@ async def run_contract_extraction(
 
     store = ContractStore(
         version=1,
-        generated_at=datetime.now(timezone.utc).isoformat(),
+        generated_at=datetime.now(UTC).isoformat(),
         contracts=all_contracts,
         contract_links=links,
     )

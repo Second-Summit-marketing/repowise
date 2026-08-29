@@ -17,9 +17,7 @@ if TYPE_CHECKING:
     from .context import ResolverContext
 
 
-def resolve_kotlin_import(
-    module_path: str, importer_path: str, ctx: ResolverContext
-) -> str | None:
+def resolve_kotlin_import(module_path: str, importer_path: str, ctx: ResolverContext) -> str | None:
     """Resolve a Kotlin import to a single representative repo-relative file."""
     targets = resolve_kotlin_import_all(module_path, importer_path, ctx)
     return targets[0] if targets else None

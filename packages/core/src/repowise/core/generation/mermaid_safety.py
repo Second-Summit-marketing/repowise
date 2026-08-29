@@ -57,9 +57,7 @@ _RAW_ID_CHARS = r"A-Za-z0-9_./\\-"
 # A path/dotted token anywhere (used to also catch bare edge endpoints that
 # never got a shape definition, e.g. ``A --> pkg/foo.py``). Requires at least
 # one ``.``/``/``/``\`` so plain identifiers and ``-`` IDs are left alone.
-_PATHY_TOKEN_RE = re.compile(
-    r"(?<![\w./\\])([A-Za-z0-9_][\w]*(?:[./\\][\w]+)+)"
-)
+_PATHY_TOKEN_RE = re.compile(r"(?<![\w./\\])([A-Za-z0-9_][\w]*(?:[./\\][\w]+)+)")
 
 # Label characters that force quoting.
 _LABEL_NEEDS_QUOTE_RE = re.compile(r"[()\[\]{}\"<>|/]")
@@ -117,15 +115,9 @@ def _quote_labels(body: str) -> str:
                     label = text[i + len(opener) : end]
                     stripped = label.strip()
                     already_quoted = (
-                        len(stripped) >= 2
-                        and stripped[0] == '"'
-                        and stripped[-1] == '"'
+                        len(stripped) >= 2 and stripped[0] == '"' and stripped[-1] == '"'
                     )
-                    if (
-                        stripped
-                        and not already_quoted
-                        and _LABEL_NEEDS_QUOTE_RE.search(label)
-                    ):
+                    if stripped and not already_quoted and _LABEL_NEEDS_QUOTE_RE.search(label):
                         safe = label.replace('"', "&quot;")
                         out.append(opener + '"' + safe + '"' + closer)
                     else:

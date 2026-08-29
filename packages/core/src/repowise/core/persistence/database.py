@@ -66,6 +66,7 @@ def _apply_sqlite_pragmas(dbapi_connection: object, _connection_record: object) 
     finally:
         cursor.close()
 
+
 __all__ = [
     "AsyncEngine",
     "AsyncSession",

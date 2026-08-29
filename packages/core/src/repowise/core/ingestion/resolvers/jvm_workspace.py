@@ -16,7 +16,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 from functools import lru_cache
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 import structlog
@@ -35,28 +35,69 @@ _TOP_LEVEL_TYPE_RE = re.compile(
 _JVM_EXTENSIONS = frozenset({".java", ".kt"})
 
 # Standard-library packages that should never produce import edges
-_JAVA_LANG_PACKAGES = frozenset({
-    "java.lang",
-    "java.lang.annotation",
-    "java.lang.invoke",
-    "java.lang.reflect",
-})
+_JAVA_LANG_PACKAGES = frozenset(
+    {
+        "java.lang",
+        "java.lang.annotation",
+        "java.lang.invoke",
+        "java.lang.reflect",
+    }
+)
 
 # Types automatically imported via java.lang.*
-_JAVA_LANG_TYPES = frozenset({
-    "String", "Object", "Class", "System", "Math",
-    "Integer", "Long", "Double", "Float", "Boolean", "Character", "Byte", "Short",
-    "Number", "Void",
-    "Thread", "Runnable", "Process", "ProcessBuilder", "Runtime",
-    "Throwable", "Exception", "RuntimeException", "Error",
-    "IllegalArgumentException", "IllegalStateException", "NullPointerException",
-    "UnsupportedOperationException", "IndexOutOfBoundsException",
-    "ClassCastException", "ArithmeticException", "SecurityException",
-    "ClassNotFoundException", "InterruptedException", "CloneNotSupportedException",
-    "StringBuilder", "StringBuffer", "StringIndexOutOfBoundsException",
-    "Enum", "Record", "Comparable", "Iterable", "AutoCloseable", "Cloneable",
-    "Override", "Deprecated", "SuppressWarnings", "FunctionalInterface", "SafeVarargs",
-})
+_JAVA_LANG_TYPES = frozenset(
+    {
+        "String",
+        "Object",
+        "Class",
+        "System",
+        "Math",
+        "Integer",
+        "Long",
+        "Double",
+        "Float",
+        "Boolean",
+        "Character",
+        "Byte",
+        "Short",
+        "Number",
+        "Void",
+        "Thread",
+        "Runnable",
+        "Process",
+        "ProcessBuilder",
+        "Runtime",
+        "Throwable",
+        "Exception",
+        "RuntimeException",
+        "Error",
+        "IllegalArgumentException",
+        "IllegalStateException",
+        "NullPointerException",
+        "UnsupportedOperationException",
+        "IndexOutOfBoundsException",
+        "ClassCastException",
+        "ArithmeticException",
+        "SecurityException",
+        "ClassNotFoundException",
+        "InterruptedException",
+        "CloneNotSupportedException",
+        "StringBuilder",
+        "StringBuffer",
+        "StringIndexOutOfBoundsException",
+        "Enum",
+        "Record",
+        "Comparable",
+        "Iterable",
+        "AutoCloseable",
+        "Cloneable",
+        "Override",
+        "Deprecated",
+        "SuppressWarnings",
+        "FunctionalInterface",
+        "SafeVarargs",
+    }
+)
 
 
 @dataclass(frozen=True)
@@ -133,7 +174,7 @@ class JvmWorkspaceIndex:
     def is_java_lang(self, import_path: str) -> bool:
         """Return True if the import is a java.lang.* builtin."""
         if import_path.startswith("java.lang."):
-            remainder = import_path[len("java.lang."):]
+            remainder = import_path[len("java.lang.") :]
             if "." not in remainder:
                 return True
             # java.lang.annotation.*, java.lang.reflect.*, etc.
@@ -283,7 +324,7 @@ def _scan_spring_autoconfig(repo_path: Path) -> dict[str, tuple[str, ...]]:
     return {k: tuple(v) for k, v in result.items()}
 
 
-def build_jvm_workspace_index(ctx: "ResolverContext") -> JvmWorkspaceIndex:
+def build_jvm_workspace_index(ctx: ResolverContext) -> JvmWorkspaceIndex:
     """Build the JVM workspace index from all ``.java`` and ``.kt`` files in the path set.
 
     One walk over the path set; each file read at most once (via
@@ -323,8 +364,7 @@ def build_jvm_workspace_index(ctx: "ResolverContext") -> JvmWorkspaceIndex:
     for pkg_fqn, files in pkg_files.items():
         files.sort()
         exported = {
-            name: tuple(file_list)
-            for name, file_list in pkg_types.get(pkg_fqn, {}).items()
+            name: tuple(file_list) for name, file_list in pkg_types.get(pkg_fqn, {}).items()
         }
         index.packages[pkg_fqn] = JvmPackage(
             fqn=pkg_fqn,
@@ -365,7 +405,7 @@ def build_jvm_workspace_index(ctx: "ResolverContext") -> JvmWorkspaceIndex:
 _INDEX_KEY = "_jvm_workspace_index"
 
 
-def get_or_build_jvm_index(ctx: "ResolverContext") -> JvmWorkspaceIndex:
+def get_or_build_jvm_index(ctx: ResolverContext) -> JvmWorkspaceIndex:
     """Return the cached JvmWorkspaceIndex, building it on first access."""
     cached = getattr(ctx, _INDEX_KEY, None)
     if cached is not None:

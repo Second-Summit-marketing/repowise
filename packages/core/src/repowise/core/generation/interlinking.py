@@ -75,9 +75,7 @@ class LinkIndex:
             elif page.page_type == "symbol_spotlight":
                 # target_path is "file::name" — map the qualified form
                 if "::" in page.target_path:
-                    idx.by_symbol_qname.setdefault(
-                        page.target_path, page.page_id
-                    )
+                    idx.by_symbol_qname.setdefault(page.target_path, page.page_id)
 
         # Augment with symbol qualified_names from the parser even when
         # the symbol itself didn't get a spotlight — the link resolves
@@ -92,9 +90,7 @@ class LinkIndex:
                     idx.by_symbol_qname.setdefault(qname, host_page)
                     # Last-segment match for `Foo.bar` → `bar`
                     if "." in qname:
-                        idx.by_symbol_qname.setdefault(
-                            qname.rsplit(".", 1)[-1], host_page
-                        )
+                        idx.by_symbol_qname.setdefault(qname.rsplit(".", 1)[-1], host_page)
 
         return idx
 
@@ -156,9 +152,12 @@ def resolve_wiki_links(
         if target in seen_targets:
             continue
         seen_targets.add(target)
-        kind = "file" if "/" in ref or ref.endswith(
-            (".py", ".ts", ".tsx", ".js", ".jsx", ".go", ".rs", ".java")
-        ) else "symbol"
+        kind = (
+            "file"
+            if "/" in ref
+            or ref.endswith((".py", ".ts", ".tsx", ".js", ".jsx", ".go", ".rs", ".java"))
+            else "symbol"
+        )
         links.append(WikiLink(anchor=ref, target_page_id=target, kind=kind))
         if len(links) >= max_links_per_page:
             break
@@ -235,12 +234,8 @@ def attach_wiki_links_and_backlinks(
     log.info(
         "wiki_links.resolved",
         pages=len(pages),
-        total_forward_links=sum(
-            len(p.metadata.get("wiki_links") or []) for p in pages
-        ),
-        pages_with_backlinks=sum(
-            1 for p in pages if p.metadata.get("backlinks")
-        ),
+        total_forward_links=sum(len(p.metadata.get("wiki_links") or []) for p in pages),
+        pages_with_backlinks=sum(1 for p in pages if p.metadata.get("backlinks")),
     )
 
 

@@ -4,8 +4,9 @@ One detector per file. Each implements the `Biomarker` Protocol:
 
 ```python
 class Biomarker(Protocol):
-    name: str       # snake_case identifier, e.g. "brain_method"
-    category: str   # scoring category (see scoring.CATEGORY_CAPS)
+    name: str  # snake_case identifier, e.g. "brain_method"
+    category: str  # scoring category (see scoring.CATEGORY_CAPS)
+
     def detect(self, ctx: FileContext) -> list[BiomarkerResult]: ...
 ```
 

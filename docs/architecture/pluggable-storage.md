@@ -98,9 +98,10 @@ Or replace the storage entirely:
 ```python
 from repowise.core.persistence._interfaces import IndexStore
 
+
 class RemoteIndexStore(IndexStore):
-    async def upsert_repository(self, *, name, local_path, **_):
-        ...
+    async def upsert_repository(self, *, name, local_path, **_): ...
+
     # implement every abstract method
 ```
 
@@ -116,9 +117,11 @@ the parametrisation surfaces any contract drift immediately.
 ```python
 from repowise.core.persistence._interfaces import GraphStore
 
+
 class RemoteGraphStore(GraphStore):
     def add_node(self, node_id, **attrs): ...
     def add_edge(self, source, target, **attrs): ...
+
     # ...
 ```
 
@@ -134,11 +137,11 @@ its native metric outputs.
 ```python
 from repowise.core.persistence._interfaces import JobRecord, JobState, JobStore
 
+
 class FileJobStore(JobStore):
-    async def create_job(self, *, repository_id, phase, metadata=None) -> JobRecord:
-        ...
-    async def checkpoint(self, job_id, cursor) -> JobRecord:
-        ...
+    async def create_job(self, *, repository_id, phase, metadata=None) -> JobRecord: ...
+    async def checkpoint(self, job_id, cursor) -> JobRecord: ...
+
     # ...
 ```
 
@@ -197,8 +200,7 @@ they did against the FastMCP instance directly.
 from repowise.core.registry import register_hook
 
 
-def warm_caches(phase: str) -> None:
-    ...
+def warm_caches(phase: str) -> None: ...
 
 
 register_hook("graph", warm_caches, when="post")

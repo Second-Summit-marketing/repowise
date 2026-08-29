@@ -108,9 +108,7 @@ def _is_path(query: str) -> bool:
         return False
 
     # Sentence-shaped input (multiple words including a question word) → NL.
-    if len(tokens) >= 4 and any(
-        t.lower().rstrip(",.;:") in _NL_QUESTION_TOKENS for t in tokens
-    ):
+    if len(tokens) >= 4 and any(t.lower().rstrip(",.;:") in _NL_QUESTION_TOKENS for t in tokens):
         return False
 
     # A path can't contain whitespace.

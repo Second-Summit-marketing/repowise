@@ -20,7 +20,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-
 # Page-type identifiers handled by the budget. Onboarding is curated and
 # sized by ``len(specs)``; it is not budgeted here.
 BUCKET_TYPES = (

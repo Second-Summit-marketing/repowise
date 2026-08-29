@@ -17,9 +17,10 @@ from __future__ import annotations
 
 from collections import defaultdict
 
-from repowise.core.persistence import ExternalSystem, Repository
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from repowise.core.persistence import ExternalSystem, Repository
 
 from .components import detect_components
 from .containers import container_id, detect_containers
@@ -119,13 +120,9 @@ async def build_l1(session: AsyncSession, repo_id: str) -> C4L1:
     # Default actor — Phase 1 of issue #203 keeps a single generic User.
     person = Person(id="person:user", name="User", description="Uses the system")
 
-    relations: list[Relation] = [
-        Relation(source_id=person.id, target_id=system.id, label="uses")
-    ]
+    relations: list[Relation] = [Relation(source_id=person.id, target_id=system.id, label="uses")]
     for ext in externals:
-        relations.append(
-            Relation(source_id=system.id, target_id=ext.id, label=ext.category)
-        )
+        relations.append(Relation(source_id=system.id, target_id=ext.id, label=ext.category))
     return C4L1(
         system=system,
         people=[person],
@@ -161,9 +158,7 @@ async def build_l3(session: AsyncSession, repo_id: str, container_id_value: str)
     if container is None:
         return None
 
-    components, in_container_index = await detect_components(
-        session, repo_id, container.path
-    )
+    components, in_container_index = await detect_components(session, repo_id, container.path)
 
     # Files outside this container map to their owning container so cross-
     # container edges show as component → other-container.
@@ -185,8 +180,7 @@ async def build_l3(session: AsyncSession, repo_id: str, container_id_value: str)
 
     relevant_box_ids = {c.id for c in components} | {container.id}
     relations = [
-        r for r in relations
-        if r.source_id in relevant_box_ids or r.target_id in relevant_box_ids
+        r for r in relations if r.source_id in relevant_box_ids or r.target_id in relevant_box_ids
     ]
 
     externals_all, _ = await _external_views(session, repo_id)

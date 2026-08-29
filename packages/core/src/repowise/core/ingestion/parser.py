@@ -25,7 +25,7 @@ Capture-name conventions (shared across ALL .scm files):
 from __future__ import annotations
 
 import re
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 
 import structlog
@@ -56,6 +56,7 @@ from .models import (
     TypeReference,
 )
 from .parser_helpers import (
+    TYPE_HEAD_EXTRACTORS,
     _build_qualified_name,
     _classify_param_origin,
     _collect_error_nodes,
@@ -66,7 +67,6 @@ from .parser_helpers import (
     _is_async_node,
     _qualified_cpp_parent,
     _run_query,
-    TYPE_HEAD_EXTRACTORS,
 )
 
 log = structlog.get_logger(__name__)
@@ -81,7 +81,7 @@ _SYMBOL_COUNT_WARN_THRESHOLD = 500
 QUERIES_DIR = Path(__file__).parent / "queries"
 
 
-@lru_cache(maxsize=None)
+@cache
 def _load_compiled_query(lang: str, grammar_tag: str | None = None) -> object | None:
     """Process-wide cache of compiled tree-sitter Query objects.
 
@@ -554,7 +554,8 @@ class ASTParser:
             # Language-specific import name + binding extraction
             imported_names, bindings = extract_import_bindings(stmt_node, src, file_info.language)
             is_relative = (
-                module_text.startswith(".") or module_text.startswith("./")
+                module_text.startswith(".")
+                or module_text.startswith("./")
                 or module_text.startswith(("self::", "super::", "crate::"))
             )
 

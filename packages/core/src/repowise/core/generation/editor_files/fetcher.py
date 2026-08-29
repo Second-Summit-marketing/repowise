@@ -29,9 +29,9 @@ from .data import (
     DecisionSummary,
     EditorFileData,
     HotspotFile,
+    KeyModule,
     KGLayerSummary,
     KGTourStepSummary,
-    KeyModule,
 )
 from .tech_stack import detect_build_commands, detect_tech_stack
 
@@ -260,9 +260,7 @@ class EditorFileDataFetcher:
         if hotspot_metrics:
             h_nloc = sum(max(m.nloc, 1) for m in hotspot_metrics)
             hotspot_health = (
-                sum(m.score * max(m.nloc, 1) for m in hotspot_metrics) / h_nloc
-                if h_nloc
-                else avg
+                sum(m.score * max(m.nloc, 1) for m in hotspot_metrics) / h_nloc if h_nloc else avg
             )
         else:
             hotspot_health = avg
@@ -285,14 +283,16 @@ class EditorFileDataFetcher:
             if f.biomarker_type == "brain_method" or (
                 f.severity == "critical" and f.file_path in hotspot_paths
             ):
-                critical.append({
-                    "path": f.file_path,
-                    "summary": (
-                        f"{f.biomarker_type.replace('_', ' ')}"
-                        + (f" ({f.function_name})" if f.function_name else "")
-                        + f" — impact −{f.health_impact:.1f}"
-                    ),
-                })
+                critical.append(
+                    {
+                        "path": f.file_path,
+                        "summary": (
+                            f"{f.biomarker_type.replace('_', ' ')}"
+                            + (f" ({f.function_name})" if f.function_name else "")
+                            + f" — impact −{f.health_impact:.1f}"
+                        ),
+                    }
+                )
 
         return CodeHealthBlock(
             hotspot_health=round(hotspot_health, 2),

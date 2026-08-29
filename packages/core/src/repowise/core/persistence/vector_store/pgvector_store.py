@@ -48,9 +48,7 @@ class PgVectorStore(VectorStore):
 
         async with self._session_factory() as session:
             await session.execute(
-                sa_text(
-                    "UPDATE wiki_pages SET embedding = CAST(:emb AS vector) WHERE id = :pid"
-                ),
+                sa_text("UPDATE wiki_pages SET embedding = CAST(:emb AS vector) WHERE id = :pid"),
                 {"emb": vec_str, "pid": page_id},
             )
             await session.commit()
@@ -67,9 +65,7 @@ class PgVectorStore(VectorStore):
 
         from sqlalchemy.sql import text as sa_text
 
-        stmt = sa_text(
-            "UPDATE wiki_pages SET embedding = CAST(:emb AS vector) WHERE id = :pid"
-        )
+        stmt = sa_text("UPDATE wiki_pages SET embedding = CAST(:emb AS vector) WHERE id = :pid")
         async with self._session_factory() as session:
             for p in params:
                 await session.execute(stmt, p)
@@ -142,9 +138,7 @@ class PgVectorStore(VectorStore):
         async with self._session_factory() as session:
             rows = await session.execute(
                 sa_text(
-                    "SELECT content, metadata FROM wiki_pages "
-                    "WHERE target_path = :path "
-                    "LIMIT 1"
+                    "SELECT content, metadata FROM wiki_pages WHERE target_path = :path LIMIT 1"
                 ),
                 {"path": path},
             )

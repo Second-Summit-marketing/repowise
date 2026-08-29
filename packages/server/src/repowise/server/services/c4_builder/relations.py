@@ -20,9 +20,10 @@ from __future__ import annotations
 
 from collections import defaultdict
 
-from repowise.core.persistence import ExternalSystem, GraphEdge, GraphNode
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from repowise.core.persistence import ExternalSystem, GraphEdge, GraphNode
 
 from .models import Relation
 
@@ -47,8 +48,9 @@ async def aggregate_relations(
     """
     file_to_external = file_to_external or {}
     result = await session.execute(
-        select(GraphEdge.source_node_id, GraphEdge.target_node_id, GraphEdge.edge_type)
-        .where(GraphEdge.repository_id == repository_id)
+        select(GraphEdge.source_node_id, GraphEdge.target_node_id, GraphEdge.edge_type).where(
+            GraphEdge.repository_id == repository_id
+        )
     )
 
     counts: dict[tuple[str, str], int] = defaultdict(int)

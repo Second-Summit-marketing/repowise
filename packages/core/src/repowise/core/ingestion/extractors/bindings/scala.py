@@ -29,9 +29,7 @@ def extract_scala_bindings(stmt_node: Node, src: str) -> tuple[list[str], list[N
                         local = parts[1].strip()
                         names.append(local)
                         bindings.append(
-                            NamedBinding(
-                                local_name=local, exported_name=exported, source_file=None
-                            )
+                            NamedBinding(local_name=local, exported_name=exported, source_file=None)
                         )
                 elif sel_child.type == "identifier":
                     local = node_text(sel_child, src)
